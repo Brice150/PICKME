@@ -123,11 +123,11 @@ listées dans `prerender-routes.txt`, aucun serveur n’est nécessaire.
 
 ```bash
   npm run build
-  npx firebase-tools deploy --only hosting --project <id-du-projet>
+  npx firebase-tools deploy --only hosting
 ```
 
-Pour le déploiement automatique à chaque push sur `main` (`deploy.yml`), ajouter au
-dépôt la variable `FIREBASE_PROJECT_ID` et le secret `FIREBASE_SERVICE_ACCOUNT`
+Le projet Firebase est `pick-me-site` (`.firebaserc`). Pour le déploiement automatique à
+chaque push sur `main` (`deploy.yml`), ajouter au dépôt le secret `FIREBASE_SERVICE_ACCOUNT`
 (clé JSON d’un compte de service autorisé à déployer l’hébergement).
 
 ### L’API, si elle est hébergée un jour
