@@ -1,7 +1,7 @@
 name: Deploy
 
-# Publishes the showcase on Firebase Hosting. Nothing runs until the repository
-# variable FIREBASE_PROJECT_ID and the secret FIREBASE_SERVICE_ACCOUNT are set.
+# Publishes the showcase on Firebase Hosting, in the project named by .firebaserc.
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT.
 on:
   push:
     branches: [main]
@@ -9,6 +9,7 @@ on:
       - 'src/**'
       - 'angular.json'
       - 'firebase.json'
+      - '.firebaserc'
       - 'package-lock.json'
       - 'prerender-routes.txt'
       - '.github/workflows/deploy.yml'
@@ -21,7 +22,6 @@ concurrency:
 jobs:
   hosting:
     name: Firebase Hosting
-    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,6 +41,5 @@ jobs:
 
       - run: >
           npx --yes firebase-tools@14 deploy
-          --project ${{ vars.FIREBASE_PROJECT_ID }}
           --only hosting
           --non-interactive
