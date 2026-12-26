@@ -12,5 +12,9 @@ export const NO_IMAGE = `${environment.imagePath}No-Image.png`;
  */
 export function pictureUrl(picture?: Picture, thumbnail = false): string {
   const path = thumbnail ? picture?.thumbnailUrl : picture?.url;
-  return path ? `${environment.apiBaseUrl}${path}` : NO_IMAGE;
+  if (!path) {
+    return NO_IMAGE;
+  }
+  // The sample profiles of the demonstration point at files shipped with the application.
+  return path.startsWith('./') ? path : `${environment.apiBaseUrl}${path}`;
 }

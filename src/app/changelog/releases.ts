@@ -33,6 +33,10 @@ export const RELEASES: Release[] = [
       },
       { type: 'feature', text: 'This changelog.' },
       {
+        type: 'feature',
+        text: 'A home page, feature pages and a demo to try without an account.',
+      },
+      {
         type: 'improvement',
         text: 'Photos are lighter and load much faster, and the matches page only loads what it shows.',
       },

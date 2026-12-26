@@ -135,7 +135,7 @@ describe('RegisterComponent', () => {
 
     expect(connectService.register).toHaveBeenCalled();
     expect(connectService.registeredUser()?.email).toBe('alice@pickme.com');
-    expect(router.navigate).toHaveBeenCalledWith(['/demo']);
+    expect(router.navigate).toHaveBeenCalledWith(['/tour']);
     expect(component.loading()).toBe(false);
     expect(toast.celebrate.mock.lastCall![1]).toBe('Registration Successful');
   });

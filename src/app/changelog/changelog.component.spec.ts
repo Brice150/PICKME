@@ -23,6 +23,6 @@ describe('ChangelogComponent', () => {
     expect(element.querySelector('section .badge')?.textContent).toContain(
       'Current',
     );
-    expect(element.textContent).toContain('Back to sign in');
+    expect(element.textContent).toContain('Back to home');
   });
 });

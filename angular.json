@@ -13,13 +13,18 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": {
-              "base": "docs",
-              "browser": ""
-            },
+            "outputPath": "dist/pickme",
             "index": "src/index.html",
             "tsConfig": "tsconfig.app.json",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": [
+              "src/favicon.ico",
+              "src/robots.txt",
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets"
+              }
+            ],
             "styles": [
               "node_modules/@brice150/socle-ui/styles/fonts.css",
               "node_modules/boxicons/css/boxicons.min.css",
@@ -27,7 +32,12 @@
               "src/styles.css"
             ],
             "scripts": [],
-            "browser": "src/main.ts"
+            "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "prerender": {
+              "routesFile": "prerender-routes.txt",
+              "discoverRoutes": false
+            }
           },
           "configurations": {
             "production": {
@@ -54,7 +64,9 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "server": false,
+              "prerender": false
             }
           },
           "defaultConfiguration": "production"
@@ -89,7 +101,9 @@
               "src/main.ts",
               "src/app/app.config.ts",
               "src/testing/**",
-              "src/app/core/testing/**"
+              "src/app/core/testing/**",
+              "src/main.server.ts",
+              "src/app/app.config.server.ts"
             ],
             "coverageReporters": ["text-summary", "html"],
             "coverageThresholds": {

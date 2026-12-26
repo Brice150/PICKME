@@ -1,8 +1,16 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+} from '@angular/common/http';
 import {
   ApplicationConfig,
   provideZonelessChangeDetection,
 } from '@angular/core';
+import {
+  provideClientHydration,
+  withEventReplay,
+} from '@angular/platform-browser';
 import {
   provideRouter,
   withInMemoryScrolling,
@@ -26,6 +34,8 @@ export const appConfig: ApplicationConfig = {
       }),
       withPreloading(SmartPreloading),
     ),
-    provideHttpClient(withInterceptors([errorInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([errorInterceptor])),
+    // Takes over the prerendered pages instead of drawing them again.
+    provideClientHydration(withEventReplay()),
   ],
 };

@@ -14,12 +14,12 @@ import { ToastService } from '../core/services/toast.service';
 
 /** The tour a new account goes through before its first profile. */
 @Component({
-  selector: 'app-demo',
+  selector: 'app-tour',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './demo.component.html',
-  styleUrl: './demo.component.css',
+  templateUrl: './tour.component.html',
+  styleUrl: './tour.component.css',
 })
-export class DemoComponent {
+export class TourComponent {
   private readonly connectService = inject(ConnectService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);

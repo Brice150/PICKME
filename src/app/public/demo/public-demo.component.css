@@ -1,0 +1,96 @@
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-4);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+.note {
+  margin: var(--space-1) 0 var(--space-4);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.deck {
+  display: grid;
+  width: min(100%, 390px);
+  height: min(640px, calc(100dvh - var(--header-height) - 140px));
+  min-height: 440px;
+}
+
+app-card {
+  grid-area: 1 / 1;
+  z-index: 2;
+  min-height: 0;
+}
+
+app-card.behind {
+  z-index: 1;
+  transform: scale(0.94) translateY(14px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.chat,
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, 420px);
+}
+
+.done {
+  align-items: stretch;
+  text-align: center;
+}
+
+.chat header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.chat header div {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat small {
+  color: var(--text-subtle);
+}
+
+.chat img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 320px;
+  overflow-y: auto;
+}
+
+form {
+  display: flex;
+  gap: var(--space-2);
+}
+
+form .control {
+  flex: 1;
+}

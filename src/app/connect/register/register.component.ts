@@ -192,7 +192,7 @@ export class RegisterComponent implements OnInit {
         next: () => {
           this.loading.set(false);
           this.connectService.registeredUser.set(user);
-          this.router.navigate(['/demo']);
+          this.router.navigate(['/tour']);
         },
         error: (error: HttpErrorResponse) => {
           this.loading.set(false);

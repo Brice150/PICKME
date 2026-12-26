@@ -1,6 +1,6 @@
 name: CI
 
-# The application is not deployed: the checks run on pull requests only. A
+# The checks run on pull requests only (deploy.yml publishes the showcase). A
 # push on main, already checked by its pull request, would run them a second
 # time for nothing. The back end has its own workflow (backend.yml), so a
 # change limited to it does not start the front end checks, and the other way

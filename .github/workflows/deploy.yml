@@ -1,0 +1,46 @@
+name: Deploy
+
+# Publishes the showcase on Firebase Hosting. Nothing runs until the repository
+# variable FIREBASE_PROJECT_ID and the secret FIREBASE_SERVICE_ACCOUNT are set.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'angular.json'
+      - 'firebase.json'
+      - 'package-lock.json'
+      - 'prerender-routes.txt'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  hosting:
+    name: Firebase Hosting
+    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - run: >
+          npx --yes firebase-tools@14 deploy
+          --project ${{ vars.FIREBASE_PROJECT_ID }}
+          --only hosting
+          --non-interactive

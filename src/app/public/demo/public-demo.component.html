@@ -1,0 +1,75 @@
+<app-public-header />
+
+<div class="stage">
+  <h1>Try <span class="brand-text">PickMe</span></h1>
+  <p class="note">
+    Invented profiles, nothing is sent anywhere. Every like matches here.
+  </p>
+
+  @if (matched(); as match) {
+    <section class="chat panel" aria-label="Conversation">
+      <header>
+        <img [src]="matchedPicture()" alt="" />
+        <div>
+          <strong>It's a match with {{ match.nickname }}!</strong>
+          <small>Say hello, they answer.</small>
+        </div>
+      </header>
+      <div class="messages" aria-live="polite">
+        @for (message of messages(); track message.id) {
+          <app-message
+            [message]="message"
+            [userName]="match.nickname"
+            [readOnly]="true"
+          />
+        }
+      </div>
+      <form (submit)="send($event)">
+        <div class="control">
+          <input
+            aria-label="Message"
+            placeholder="Write a message…"
+            autocomplete="off"
+            maxlength="200"
+            [value]="draft()"
+            (input)="draft.set($any($event.target).value)"
+          />
+        </div>
+        <button
+          type="submit"
+          class="ui-btn btn-brand"
+          title="Send"
+          [disabled]="!draft().trim()"
+        >
+          <i class="bx bxs-send" aria-hidden="true"></i>
+        </button>
+      </form>
+      <button type="button" class="ui-btn ui-btn-ghost" (click)="keepSwiping()">
+        Keep swiping
+      </button>
+    </section>
+  } @else if (users().length) {
+    <div class="deck">
+      @for (user of deck(); track user.id; let top = $first) {
+        <app-card
+          [class.behind]="!top"
+          [user]="user"
+          [active]="top"
+          (likeEvent)="like(user)"
+          (dislikeEvent)="pass(user)"
+          (infoEvent)="moreInfo(user)"
+        />
+      }
+    </div>
+  } @else {
+    <div class="panel done">
+      <strong>That was everyone.</strong>
+      <button type="button" class="ui-btn" (click)="restart()">
+        Start again
+      </button>
+      <a class="ui-btn btn-brand" routerLink="/features/discover">
+        See the features
+      </a>
+    </div>
+  }
+</div>

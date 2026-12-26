@@ -7,11 +7,11 @@ import { createSpyObj, SpyObj } from '../../testing/spy';
 import { Gender } from '../core/enums/gender';
 import { ConnectService } from '../core/services/connect.service';
 import { userFixture } from '../core/testing/user.fixture';
-import { DemoComponent } from './demo.component';
+import { TourComponent } from './tour.component';
 
-describe('DemoComponent', () => {
-  let fixture: ComponentFixture<DemoComponent>;
-  let component: DemoComponent;
+describe('TourComponent', () => {
+  let fixture: ComponentFixture<TourComponent>;
+  let component: TourComponent;
   let connectService: SpyObj<ConnectService>;
 
   /** Builds the screen for a visitor who just registered, or for one who did not. */
@@ -33,7 +33,7 @@ describe('DemoComponent', () => {
     } as unknown as SpyObj<ConnectService>;
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [DemoComponent],
+      imports: [TourComponent],
       providers: [
         { provide: ConnectService, useValue: connectService },
         {
@@ -46,7 +46,7 @@ describe('DemoComponent', () => {
         },
       ],
     }).compileComponents();
-    fixture = TestBed.createComponent(DemoComponent);
+    fixture = TestBed.createComponent(TourComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }

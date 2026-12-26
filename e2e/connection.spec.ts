@@ -10,7 +10,7 @@ test.describe('connection', () => {
     await stubApi(page, {
       candidates: [candidate(2, 'Alice'), candidate(3, 'Chloé')],
     });
-    await page.goto('/');
+    await page.goto('/connect');
 
     await page.getByLabel('Email', { exact: true }).fill('user@pickme.com');
     await page.getByLabel('Password', { exact: true }).fill('password');
@@ -22,19 +22,19 @@ test.describe('connection', () => {
 
   test('refuses to submit an invalid email', async ({ page }) => {
     await stubApi(page);
-    await page.goto('/');
+    await page.goto('/connect');
 
     await page.getByLabel('Email', { exact: true }).fill('not-an-email');
     await page.getByLabel('Password', { exact: true }).fill('password');
     await page.getByLabel('Email', { exact: true }).blur();
 
     await expect(page.getByText('Email is invalid')).toBeVisible();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/connect$/);
   });
 
   test('shows the registration form on demand', async ({ page }) => {
     await stubApi(page);
-    await page.goto('/');
+    await page.goto('/connect');
 
     await page.getByRole('radio', { name: 'Register' }).click();
 

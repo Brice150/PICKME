@@ -20,10 +20,13 @@ export class MessageComponent {
   /** Nickname of the other side of the conversation. */
   readonly userName = input.required<string>();
   readonly showDay = input(false);
+  readonly readOnly = input(false);
   readonly editEvent = output<void>();
 
   readonly mine = computed(() => this.message().sender !== this.userName());
-  readonly editable = computed(() => this.mine() && !!this.message().content);
+  readonly editable = computed(
+    () => !this.readOnly() && this.mine() && !!this.message().content,
+  );
 
   edit(): void {
     this.editEvent.emit();

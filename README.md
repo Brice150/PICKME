@@ -13,81 +13,41 @@
 Application de rencontre complète : sélection de profils par distance et affinité,
 messagerie entre profils ayant matché, notifications et back office d'administration.
 
-Frontend : Angular 21 (composants standalone, signaux, routes lazy)
+Frontend : Angular 21 (composants standalone, signaux, routes lazy, prérendu) et
+[Socle-UI](https://www.npmjs.com/package/@brice150/socle-ui)
 <br>
 Backend : Spring Boot 4 / Java 21 / PostgreSQL (API REST, Spring Security, JPA)
 
 <details>
   <summary>Features</summary>
 
+### 🌐 Pages publiques
+
+- Accueil, pages de présentation et nouveautés, prérendues au build
+- Démo jouable sans compte : profils fictifs, swipe et conversation, sans aucun appel au serveur
+
 ### 🔐 Connexion
 
-- Inscription via un formulaire avec validation des champs obligatoires
-- Connexion avec animation en cas d’erreur d’identifiants
-- Déconnexion accessible depuis le menu une fois connecté
-
----
-
-### 🎯 Démo
-
-- Accès à une démonstration de l’application après inscription
-- Possibilité de tester les fonctionnalités principales
-
----
+- Inscription en trois étapes, connexion, visite guidée après inscription
 
 ### 💘 Sélection
 
-- Affichage de profils similaires au vôtre en fonction de la distance
-- Navigation entre les profils (swipe) avec possibilité de revenir en arrière
-- Like ou Dislike d’un profil
-- Animation lors d’un match
-- Consultation des informations détaillées d’un profil
+- Cartes à faire glisser (ou boutons, ou flèches du clavier), photos parcourues d’un toucher
+- Indication des profils qui vous ont déjà liké, écran de match
 
----
+### 💬 Matchs
+
+- Nouveaux matchs mis en avant, conversations avec aperçu et recherche
+- Envoi, modification et suppression de messages, mise à jour en direct
 
 ### 👤 Profil
 
-- Ajout ou suppression de photos et sélection de la photo de profil principale
-- Modification du profil utilisateur
-- Annulation des modifications (retour aux anciennes données)
-- Suppression du compte (avec confirmation obligatoire)
+- Grille de six photos, jauge de complétion, mode de vie enregistré d’un clic
 
----
+### 🔔 Notifications et 🛠️ administration
 
-### 💬 Match
-
-- Consultation des profils ayant matché avec vous
-- Recherche d’un utilisateur
-- Dislike d’un profil
-- Accès aux informations détaillées et aux messages
-- Ajout, modification ou suppression de messages
-
----
-
-### 🛠️ Administration
-
-- Accès réservé aux administrateurs
-- Recherche et tri des utilisateurs et comptes supprimés par email
-- Consultation des statistiques de l’application
-- Consultation des profils utilisateurs
-- Suppression d’un utilisateur
-
----
-
-### ℹ️ Informations
-
-- Consultation complète du profil utilisateur
-- Navigation dans les photos (swiper)
-- Like, Dislike ou suppression (si admin)
-
----
-
-### 🔔 Notifications
-
-- Nouvelle notification pour chaque message ou match
-- Marquer les notifications comme vues
-
----
+- Panneau de notifications, back office réservé aux administrateurs
+- Thème clair ou sombre selon l’appareil
 
 </details>
 
@@ -99,6 +59,8 @@ Backend : Spring Boot 4 / Java 21 / PostgreSQL (API REST, Spring Security, JPA)
 ```bash
   git clone https://github.com/Brice150/PICKME.git
 ```
+
+Il faut Node 22, Java 21 et Docker.
 
 ### Installer les dépendances
 
@@ -151,6 +113,33 @@ attendus par le profil `dev`, et Flyway crée le schéma au premier lancement du
 </details>
 
 <details>
+  <summary>Mise en ligne</summary>
+
+### La vitrine (Firebase Hosting)
+
+La version en ligne ne contient que les pages publiques : les comptes sont fermés
+(`accountsEnabled: false` dans `environment.prod.ts`). Le build prérend les pages
+listées dans `prerender-routes.txt`, aucun serveur n’est nécessaire.
+
+```bash
+  npm run build
+  npx firebase-tools deploy --only hosting --project <id-du-projet>
+```
+
+Pour le déploiement automatique à chaque push sur `main` (`deploy.yml`), ajouter au
+dépôt la variable `FIREBASE_PROJECT_ID` et le secret `FIREBASE_SERVICE_ACCOUNT`
+(clé JSON d’un compte de service autorisé à déployer l’hébergement).
+
+### L’API, si elle est hébergée un jour
+
+- `PICTURES_DIR` est obligatoire et doit pointer vers un stockage persistant : un disque
+  éphémère perdrait les photos à chaque redémarrage
+- Les photos encore en base sont écrites sur ce stockage au démarrage ; la colonne
+  `content` est conservée et peut être vidée une fois les fichiers vérifiés
+
+</details>
+
+<details>
   <summary>Qualité et tests</summary>
 
 ### Architecture
@@ -177,8 +166,7 @@ mot de passe, rôle ni statistiques.
 
 Le front tourne sans zone.js (`provideZonelessChangeDetection`) et chaque composant
 est en `OnPush`. L'état affiché tient donc dans des signaux, et ce qui s'en déduit
-(le compteur de notifications, la liste filtrée des conversations, la question de
-préférence à l'écran) dans des `computed` : une réponse HTTP redessine l'écran
+(le compteur de notifications, la liste filtrée des conversations) dans des `computed` : une réponse HTTP redessine l'écran
 parce qu'elle publie une nouvelle valeur, pas parce qu'un patch global a vu passer
 une tâche. Les collections sont republiées plutôt que modifiées sur place, sans
 quoi le signal n'aurait rien à signaler.
@@ -193,7 +181,7 @@ quoi le signal n'aurait rien à signaler.
 | Services, guards, pipes front | Vitest + `HttpTestingController` | Requêtes émises, redirections, transformations                |
 | Composants front              | Vitest + `TestBed`               | Rendu, entrées et sorties, logique de chaque écran            |
 | Requêtes back                 | `@DataJpaTest` + Flyway          | Chaque `@Query`, sur le schéma réel migré                     |
-| Parcours utilisateur          | Playwright                       | Les six écrans, dans un vrai navigateur                       |
+| Parcours utilisateur          | Playwright                       | Les écrans et la démo, dans un vrai navigateur                |
 
 ### Couverture
 
@@ -329,6 +317,12 @@ avec `ng update` et les notes de version, pas en fusionnant un bot.
   PUT /message
 ```
 
+### Lire la conversation avec un profil
+
+```http
+  GET /message/${userId}
+```
+
 ### Supprimer un message
 
 ```http
@@ -362,10 +356,16 @@ avec `ng update` et les notes de version, pas en fusionnant un bot.
   <details>
   <summary>Picture</summary>
 
-### Ajouter une photo
+### Ajouter une photo (multipart, champ `file`)
 
 ```http
   POST /picture
+```
+
+### Lire une photo
+
+```http
+  GET /picture/file/${fileName}
 ```
 
 ### Définir la photo principale

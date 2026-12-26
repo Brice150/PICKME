@@ -10,9 +10,7 @@
       [routerLink]="connectService.connectedUser() ? '/select' : '/'"
     >
       <i class="bx bx-arrow-back" aria-hidden="true"></i>
-      {{
-        connectService.connectedUser() ? 'Back to the app' : 'Back to sign in'
-      }}
+      {{ connectService.connectedUser() ? 'Back to the app' : 'Back to home' }}
     </a>
   </header>
 

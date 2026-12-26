@@ -1,5 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SegmentedComponent } from '@brice150/socle-ui/segmented';
 import { environment } from '../../environments/environment';
 import { APP_VERSION } from '../changelog/releases';
@@ -20,7 +25,10 @@ export class ConnectComponent {
     { value: 'login', label: 'Login' },
     { value: 'register', label: 'Register' },
   ];
-  readonly isRegistering = signal(false);
+  /** The home page links straight to the registration with `?mode=register`. */
+  readonly isRegistering = signal(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('mode') === 'register',
+  );
 
   toggleLoginOrRegister(page: string) {
     this.isRegistering.set(page === 'register');
