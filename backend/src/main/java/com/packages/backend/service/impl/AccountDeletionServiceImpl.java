@@ -3,7 +3,10 @@ package com.packages.backend.service.impl;
 import com.packages.backend.model.entity.Notification;
 import com.packages.backend.model.entity.User;
 import com.packages.backend.model.enums.UserRole;
+import com.packages.backend.model.entity.Picture;
 import com.packages.backend.repository.NotificationRepository;
+import com.packages.backend.repository.PictureRepository;
+import com.packages.backend.service.PictureStorage;
 import com.packages.backend.repository.UserRepository;
 import com.packages.backend.service.AccountDeletionService;
 import com.packages.backend.service.DeletedAccountService;
@@ -22,7 +25,12 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
   private final UserService userService;
   private final DeletedAccountService deletedAccountService;
 
-  public AccountDeletionServiceImpl(UserRepository userRepository, NotificationRepository notificationRepository, UserService userService, DeletedAccountService deletedAccountService) {
+  private final PictureRepository pictureRepository;
+  private final PictureStorage pictureStorage;
+
+  public AccountDeletionServiceImpl(UserRepository userRepository, NotificationRepository notificationRepository, UserService userService, DeletedAccountService deletedAccountService, PictureRepository pictureRepository, PictureStorage pictureStorage) {
+    this.pictureRepository = pictureRepository;
+    this.pictureStorage = pictureStorage;
     this.userRepository = userRepository;
     this.notificationRepository = notificationRepository;
     this.userService = userService;
@@ -58,6 +66,9 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
     userRepository.deleteUserPreferencesByFk(user.getId());
     userRepository.deleteUserGenderAgeByFk(user.getId());
     userRepository.deleteUserStatsByFk(user.getId());
+    pictureStorage.deleteAfterCommit(pictureRepository.findAllByUserId(user.getId()).stream()
+      .map(Picture::getFileName)
+      .toList());
     userRepository.deleteUserPicturesByFk(user.getId());
     userRepository.deleteUserLikesByFk(user.getId());
     userRepository.deleteUserDislikesByFk(user.getId());

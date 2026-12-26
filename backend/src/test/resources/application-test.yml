@@ -12,3 +12,7 @@ spring:
 
   flyway:
     clean-disabled: false
+
+app:
+  pictures:
+    directory: target/test-pictures

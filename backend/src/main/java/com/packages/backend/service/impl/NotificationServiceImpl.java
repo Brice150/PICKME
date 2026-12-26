@@ -18,6 +18,8 @@ public class NotificationServiceImpl implements NotificationService {
 
   // Number of notifications displayed in the menu.
   private static final int NOTIFICATION_PAGE_SIZE = 6;
+  // Size of the column: a notification quotes the start of a message, which can be longer.
+  private static final int CONTENT_MAX_LENGTH = 255;
 
   private final NotificationRepository notificationRepository;
   private final UserService userService;
@@ -51,9 +53,21 @@ public class NotificationServiceImpl implements NotificationService {
 
   @Override
   public void sendNotification(String content, String link, User user) {
-    notificationRepository.save(new Notification(content, link, new Date(), false, user));
+    notificationRepository.save(new Notification(preview(content), link, new Date(), false, user));
     // The receiver is told right away when they are listening, instead of finding out on their
     // next poll.
     notificationStream.publish(user.getId());
+  }
+
+  private String preview(String content) {
+    if (content == null || content.length() <= CONTENT_MAX_LENGTH) {
+      return content;
+    }
+    int end = CONTENT_MAX_LENGTH - 1;
+    // Never cuts an emoji in two.
+    if (Character.isHighSurrogate(content.charAt(end - 1))) {
+      end--;
+    }
+    return content.substring(0, end) + "\u2026";
   }
 }

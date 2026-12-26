@@ -3,18 +3,17 @@ package com.packages.backend.model;
 import com.packages.backend.model.entity.Message;
 import com.packages.backend.model.dto.UserDTO;
 
-import java.util.List;
 
 public class Match {
   private UserDTO user;
-  private List<Message> messages;
+  private Message lastMessage;
 
   public Match() {
   }
 
-  public Match(UserDTO user, List<Message> messages) {
+  public Match(UserDTO user, Message lastMessage) {
     this.user = user;
-    this.messages = messages;
+    this.lastMessage = lastMessage;
   }
 
   public UserDTO getUser() {
@@ -25,11 +24,11 @@ public class Match {
     this.user = user;
   }
 
-  public List<Message> getMessages() {
-    return messages;
+  public Message getLastMessage() {
+    return lastMessage;
   }
 
-  public void setMessages(List<Message> messages) {
-    this.messages = messages;
+  public void setLastMessage(Message lastMessage) {
+    this.lastMessage = lastMessage;
   }
 }

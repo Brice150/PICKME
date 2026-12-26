@@ -5,6 +5,7 @@ import com.packages.backend.exception.PictureNotFoundException;
 import com.packages.backend.model.entity.Picture;
 import com.packages.backend.model.entity.User;
 import com.packages.backend.repository.PictureRepository;
+import com.packages.backend.service.PictureStorage;
 import com.packages.backend.service.ServiceStatus;
 import com.packages.backend.service.UserService;
 import org.junit.jupiter.api.DisplayName;
@@ -35,6 +36,12 @@ class PictureServiceImplTest {
   private PictureRepository pictureRepository;
   @Mock
   private UserService userService;
+  @Mock
+  private PictureStorage pictureStorage;
+
+  private static final byte[] IMAGE = {1, 2, 3};
+  private static final PictureStorage.EncodedPicture ENCODED =
+    new PictureStorage.EncodedPicture(new byte[]{4}, new byte[]{5});
 
   @InjectMocks
   private PictureServiceImpl pictureService;
@@ -44,11 +51,12 @@ class PictureServiceImplTest {
   void addPicturePromotesTheFirstPictureAsMainPicture() {
     User connectedUser = TestFixtures.user(1L);
     when(userService.getConnectedUser()).thenReturn(connectedUser);
+    stubStorage("stored");
 
-    Optional<Picture> added = pictureService.addPicture("content");
+    Optional<Picture> added = pictureService.addPicture(IMAGE);
 
     assertThat(added).isPresent();
-    assertThat(added.get().getContent()).isEqualTo("content");
+    assertThat(added.get().getFileName()).isEqualTo("stored");
     assertThat(added.get().getIsMainPicture()).isTrue();
     assertThat(added.get().getFkUser()).isSameAs(connectedUser);
     verify(pictureRepository).save(added.get());
@@ -61,7 +69,9 @@ class PictureServiceImplTest {
     connectedUser.getPictures().add(new Picture("first", true, connectedUser));
     when(userService.getConnectedUser()).thenReturn(connectedUser);
 
-    Optional<Picture> added = pictureService.addPicture("second");
+    stubStorage("second");
+
+    Optional<Picture> added = pictureService.addPicture(IMAGE);
 
     assertThat(added).isPresent();
     assertThat(added.get().getIsMainPicture()).isFalse();
@@ -77,7 +87,7 @@ class PictureServiceImplTest {
     connectedUser.setPictures(pictures);
     when(userService.getConnectedUser()).thenReturn(connectedUser);
 
-    assertThat(pictureService.addPicture("seventh")).isEmpty();
+    assertThat(pictureService.addPicture(IMAGE)).isEmpty();
     verify(pictureRepository, never()).save(any());
   }
 
@@ -88,7 +98,10 @@ class PictureServiceImplTest {
     connectedUser.getPictures().add(new Picture("content", true, connectedUser));
     when(userService.getConnectedUser()).thenReturn(connectedUser);
 
-    assertThat(pictureService.addPicture("content")).isEmpty();
+    when(pictureStorage.encode(IMAGE)).thenReturn(ENCODED);
+    when(pictureStorage.holds("content", ENCODED)).thenReturn(true);
+
+    assertThat(pictureService.addPicture(IMAGE)).isEmpty();
     verify(pictureRepository, never()).save(any());
   }
 
@@ -171,6 +184,7 @@ class PictureServiceImplTest {
 
     assertThat(pictureService.deletePictureById(5L)).isEqualTo(ServiceStatus.OK);
     verify(pictureRepository).deletePictureById(5L);
+    verify(pictureStorage).deleteAfterCommit(List.of("content5"));
   }
 
   @Test
@@ -183,6 +197,11 @@ class PictureServiceImplTest {
 
     assertThat(pictureService.deletePictureById(5L)).isEqualTo(ServiceStatus.FORBIDDEN);
     verify(pictureRepository, never()).deletePictureById(anyLong());
+  }
+
+  private void stubStorage(String fileName) {
+    when(pictureStorage.encode(IMAGE)).thenReturn(ENCODED);
+    when(pictureStorage.store(ENCODED)).thenReturn(fileName);
   }
 
   private Picture picture(Long id, boolean isMainPicture, User owner) {

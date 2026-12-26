@@ -5,11 +5,13 @@ import com.packages.backend.model.entity.Picture;
 import com.packages.backend.model.entity.User;
 import com.packages.backend.repository.PictureRepository;
 import com.packages.backend.service.PictureService;
+import com.packages.backend.service.PictureStorage;
 import com.packages.backend.service.ServiceStatus;
 import com.packages.backend.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -23,20 +25,27 @@ public class PictureServiceImpl implements PictureService {
   private final PictureRepository pictureRepository;
   private final UserService userService;
 
-  public PictureServiceImpl(PictureRepository pictureRepository, UserService userService) {
+  private final PictureStorage pictureStorage;
+
+  public PictureServiceImpl(PictureRepository pictureRepository, UserService userService, PictureStorage pictureStorage) {
+    this.pictureStorage = pictureStorage;
     this.pictureRepository = pictureRepository;
     this.userService = userService;
   }
 
   @Override
   @Transactional
-  public Optional<Picture> addPicture(String pictureContent) {
+  public Optional<Picture> addPicture(byte[] image) {
     User connectedUser = userService.getConnectedUser();
     List<Picture> pictures = connectedUser.getPictures();
-    if (pictures.size() >= MAX_PICTURES_PER_USER || pictures.stream().anyMatch(previousPicture -> previousPicture.getContent().equals(pictureContent))) {
+    if (pictures.size() >= MAX_PICTURES_PER_USER) {
       return Optional.empty();
     }
-    Picture newPicture = new Picture(pictureContent, pictures.isEmpty(), connectedUser);
+    PictureStorage.EncodedPicture encoded = pictureStorage.encode(image);
+    if (pictures.stream().anyMatch(previous -> pictureStorage.holds(previous.getFileName(), encoded))) {
+      return Optional.empty();
+    }
+    Picture newPicture = new Picture(pictureStorage.store(encoded), pictures.isEmpty(), connectedUser);
     pictureRepository.save(newPicture);
     return Optional.of(newPicture);
   }
@@ -74,6 +83,7 @@ public class PictureServiceImpl implements PictureService {
     Picture picture = getPictureById(pictureId);
     if (connectedUser.getId().equals(picture.getFkUser().getId())) {
       pictureRepository.deletePictureById(pictureId);
+      pictureStorage.deleteAfterCommit(Collections.singletonList(picture.getFileName()));
       return ServiceStatus.OK;
     }
     return ServiceStatus.FORBIDDEN;

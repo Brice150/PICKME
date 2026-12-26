@@ -2,6 +2,7 @@ package com.packages.backend.service;
 
 import com.packages.backend.model.entity.Message;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface MessageService {
@@ -20,6 +21,8 @@ public interface MessageService {
    * @param message message carrying the new content
    * @return the updated message, or an empty optional when the connected user is not its author
    */
+  Optional<List<Message>> getConversation(Long userId);
+
   Optional<Message> updateMessage(Message message);
 
   /**

@@ -93,7 +93,7 @@ class UserServiceImplTest {
   @BeforeEach
   void setUp() {
     userService = new UserServiceImpl(userRepository, messageRepository, passwordEncoder,
-      new UserDTOMapper(), new UserDTOMapperRestricted(), distanceService);
+      new UserDTOMapper(), new UserDTOMapperRestricted(), distanceService, pictureRepository);
   }
 
   @AfterEach
@@ -248,23 +248,71 @@ class UserServiceImplTest {
   class Matches {
 
     @Test
-    @DisplayName("attaches the conversation to every match of the connected user")
-    void getAllUserMatchesAttachesTheConversations() {
+    @DisplayName("attaches to every match its main picture and its latest readable message")
+    void getAllUserMatchesAttachesThePreviews() {
       User connectedUser = TestFixtures.user(1L);
-      User matchedUser = TestFixtures.user(2L);
-      List<Message> conversation = List.of(new Message("hello", new Date(), "nickname1", 1L, 2L));
+      List<User> matched = List.of(TestFixtures.user(2L), TestFixtures.user(3L), TestFixtures.user(4L));
       authenticate(connectedUser);
-      when(userRepository.getAllUserMatches(1L)).thenReturn(List.of(matchedUser));
-      when(distanceService.calculateDistance(connectedUser, matchedUser)).thenReturn(12.9);
-      when(messageRepository.getUserMessagesByFk(1L, 2L)).thenReturn(conversation);
+      when(userRepository.getAllUserMatches(1L)).thenReturn(matched);
+      when(distanceService.calculateDistance(eq(connectedUser), any())).thenReturn(12.9);
+      Picture picture = new Picture("name", true, matched.get(0));
+      when(pictureRepository.findDisplayedPicturesByUserIds(List.of(2L, 3L, 4L))).thenReturn(List.of(picture));
+      Message readable = message(1L, "hello", 1L, 2L);
+      Message deletedAfter = message(2L, null, 2L, 1L);
+      Message older = message(3L, "older", 3L, 1L);
+      Message newer = message(4L, "newer", 1L, 3L);
+      Message deletedFirst = message(5L, null, 4L, 1L);
+      Message readableAfter = message(6L, "back", 1L, 4L);
+      when(messageRepository.getLatestMessagesByUser(1L))
+        .thenReturn(List.of(readable, deletedAfter, older, newer, deletedFirst, readableAfter));
 
       List<Match> matches = userService.getAllUserMatches();
 
-      assertThat(matches).hasSize(1);
-      assertThat(matches.get(0).getUser().id()).isEqualTo(2L);
+      assertThat(matches).extracting(Match::getLastMessage).containsExactly(readable, newer, readableAfter);
       assertThat(matches.get(0).getUser().userRole()).isEqualTo(UserRole.HIDDEN);
-      assertThat(matches.get(0).getMessages()).isEqualTo(conversation);
-      assertThat(matchedUser.getGeolocation().getDistance()).isEqualTo(12L);
+      assertThat(matches.get(0).getUser().pictures()).containsExactly(picture);
+      assertThat(matches.get(1).getUser().pictures()).isEmpty();
+      assertThat(matched.get(0).getGeolocation().getDistance()).isEqualTo(12L);
+    }
+
+    @Test
+    @DisplayName("keeps the latest of the two readable messages of a conversation, in any order")
+    void getAllUserMatchesKeepsTheLatestMessage() {
+      authenticate(TestFixtures.user(1L));
+      when(userRepository.getAllUserMatches(1L)).thenReturn(List.of(TestFixtures.user(2L)));
+      when(distanceService.calculateDistance(any(), any())).thenReturn(1.0);
+      Message newer = message(8L, "newer", 1L, 2L);
+      when(messageRepository.getLatestMessagesByUser(1L))
+        .thenReturn(List.of(newer, message(7L, "older", 2L, 1L)));
+
+      assertThat(userService.getAllUserMatches()).extracting(Match::getLastMessage).containsExactly(newer);
+    }
+
+    @Test
+    @DisplayName("reads nothing else for a user without any match")
+    void getAllUserMatchesStopsWithoutMatch() {
+      authenticate(TestFixtures.user(1L));
+      when(userRepository.getAllUserMatches(1L)).thenReturn(List.of());
+
+      assertThat(userService.getAllUserMatches()).isEmpty();
+      verify(messageRepository, never()).getLatestMessagesByUser(any());
+    }
+
+    @Test
+    @DisplayName("tells a match apart from a stranger and from oneself")
+    void isMatchRecognisesTheMatches() {
+      authenticate(TestFixtures.user(1L));
+      when(userRepository.getAllUserMatches(1L)).thenReturn(List.of(TestFixtures.user(2L)));
+
+      assertThat(userService.isMatch(2L)).isTrue();
+      assertThat(userService.isMatch(3L)).isFalse();
+      assertThat(userService.isMatch(1L)).isFalse();
+    }
+
+    private Message message(Long id, String content, Long sender, Long receiver) {
+      Message message = new Message(content, new Date(), "sender", sender, receiver);
+      message.setId(id);
+      return message;
     }
   }
 

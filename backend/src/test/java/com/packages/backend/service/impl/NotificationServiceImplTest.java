@@ -20,6 +20,7 @@ import java.util.Date;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -93,5 +94,21 @@ class NotificationServiceImplTest {
     assertThat(saved.getSeen()).isFalse();
     assertThat(saved.getDate()).isNotNull();
     assertThat(saved.getFkUser()).isSameAs(receiver);
+  }
+
+  @Test
+  @DisplayName("quotes only the start of a content longer than its column")
+  void sendNotificationShortensALongContent() {
+    User receiver = TestFixtures.user(2L);
+
+    notificationService.sendNotification("a".repeat(500), "match", receiver);
+    // The cut would fall in the middle of the emoji.
+    notificationService.sendNotification("a".repeat(253) + "\uD83D\uDE00" + "b".repeat(10), "match", receiver);
+    notificationService.sendNotification(null, "match", receiver);
+
+    verify(notificationRepository, times(3)).save(notificationCaptor.capture());
+    assertThat(notificationCaptor.getAllValues().get(0).getContent()).hasSize(255).endsWith("\u2026");
+    assertThat(notificationCaptor.getAllValues().get(1).getContent()).isEqualTo("a".repeat(253) + "\u2026");
+    assertThat(notificationCaptor.getAllValues().get(2).getContent()).isNull();
   }
 }

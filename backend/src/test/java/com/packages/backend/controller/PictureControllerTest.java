@@ -1,6 +1,7 @@
 package com.packages.backend.controller;
 
 import com.packages.backend.TestFixtures;
+import com.packages.backend.exception.InvalidPictureException;
 import com.packages.backend.exception.PictureNotFoundException;
 import com.packages.backend.model.entity.Picture;
 import com.packages.backend.service.PictureService;
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -21,7 +22,7 @@ import java.util.Optional;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -39,40 +40,51 @@ class PictureControllerTest {
   @MockitoBean
   private PictureService pictureService;
 
-  @Test
-  @DisplayName("answers an added picture with the picture as it has been saved")
-  void addPictureAnswersWithTheSavedPicture() throws Exception {
-    when(pictureService.addPicture("base64"))
-      .thenReturn(Optional.of(new Picture("base64", true, TestFixtures.user(1L))));
+  private static final MockMultipartFile FILE =
+    new MockMultipartFile("file", "picture.jpg", "image/jpeg", new byte[]{1, 2, 3});
 
-    mockMvc.perform(post("/picture")
-        .contentType(MediaType.TEXT_PLAIN)
-        .content("base64"))
+  @Test
+  @DisplayName("answers an added picture with its addresses")
+  void addPictureAnswersWithTheSavedPicture() throws Exception {
+    when(pictureService.addPicture(FILE.getBytes()))
+      .thenReturn(Optional.of(new Picture("name", true, TestFixtures.user(1L))));
+
+    mockMvc.perform(multipart("/picture").file(FILE))
       .andExpect(status().isCreated())
-      .andExpect(jsonPath("$.content").value("base64"))
+      .andExpect(jsonPath("$.url").value("/picture/file/name.jpg"))
+      .andExpect(jsonPath("$.thumbnailUrl").value("/picture/file/name_thumb.jpg"))
+      .andExpect(jsonPath("$.fileName").doesNotExist())
       .andExpect(jsonPath("$.isMainPicture").value(true));
   }
 
   @Test
   @DisplayName("refuses a picture when the album is full or already holds it")
   void addPictureRefusesAFullOrDuplicateAlbum() throws Exception {
-    when(pictureService.addPicture("base64")).thenReturn(Optional.empty());
+    when(pictureService.addPicture(FILE.getBytes())).thenReturn(Optional.empty());
 
-    mockMvc.perform(post("/picture")
-        .contentType(MediaType.TEXT_PLAIN)
-        .content("base64"))
+    mockMvc.perform(multipart("/picture").file(FILE))
       .andExpect(status().isForbidden());
+  }
+
+  @Test
+  @DisplayName("answers a file that is not a picture with a 400 carrying the reason")
+  void addPictureRejectsAnInvalidFile() throws Exception {
+    when(pictureService.addPicture(FILE.getBytes())).thenThrow(new InvalidPictureException("Not a picture"));
+
+    mockMvc.perform(multipart("/picture").file(FILE))
+      .andExpect(status().isBadRequest())
+      .andExpect(content().string("Not a picture"));
   }
 
   @Test
   @DisplayName("reads the album of a user")
   void getUserPicturesReadsTheAlbum() throws Exception {
     when(pictureService.getUserPictures(2L))
-      .thenReturn(List.of(new Picture("base64", true, TestFixtures.user(2L))));
+      .thenReturn(List.of(new Picture(null, true, TestFixtures.user(2L))));
 
     mockMvc.perform(get("/picture/user/2"))
       .andExpect(status().isOk())
-      .andExpect(jsonPath("$[0].content").value("base64"));
+      .andExpect(jsonPath("$[0].url").isEmpty());
   }
 
   @Test

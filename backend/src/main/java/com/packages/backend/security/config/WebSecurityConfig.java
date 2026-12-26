@@ -27,7 +27,7 @@ public class WebSecurityConfig {
 
   // Endpoints reachable without being authenticated. The health probe is public because the host
   // polls it before the application holds a session, and it only answers with a status.
-  private static final String[] PUBLIC_ENDPOINTS = {"/registration/**", "/logout", "/actuator/health"};
+  private static final String[] PUBLIC_ENDPOINTS = {"/registration/**", "/logout", "/actuator/health", "/picture/file/*"};
 
   private final CorsProperties corsProperties;
 

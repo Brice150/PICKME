@@ -14,7 +14,7 @@ public interface PictureService {
    * @return the persisted picture, or an empty optional when the album is full or already holds
    * that picture
    */
-  Optional<Picture> addPicture(String pictureContent);
+  Optional<Picture> addPicture(byte[] image);
 
   /**
    * Finds a picture from its identifier.

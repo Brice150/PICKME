@@ -79,6 +79,21 @@ class ConversationRepositoryTest {
   }
 
   @Test
+  @DisplayName("previews each conversation with its latest readable and latest deleted message")
+  void getLatestMessagesReturnsAtMostTwoPerDirection() {
+    User stranger = persistUser();
+    messageRepository.saveAndFlush(new Message("old", daysAgo(3), "me", connectedUser.getId(), other.getId()));
+    messageRepository.saveAndFlush(new Message("new", daysAgo(2), "me", connectedUser.getId(), other.getId()));
+    messageRepository.saveAndFlush(new Message(null, daysAgo(1), "me", connectedUser.getId(), other.getId()));
+    messageRepository.saveAndFlush(new Message("theirs", daysAgo(1), "them", stranger.getId(), connectedUser.getId()));
+    messageRepository.saveAndFlush(new Message("unrelated", daysAgo(1), "them", stranger.getId(), other.getId()));
+
+    assertThat(messageRepository.getLatestMessagesByUser(connectedUser.getId()))
+      .extracting(Message::getContent)
+      .containsExactlyInAnyOrder("new", null, "theirs");
+  }
+
+  @Test
   @DisplayName("drops a whole conversation without touching the others")
   void deleteMessagesOnlyDropsTheConversation() {
     User stranger = persistUser();
