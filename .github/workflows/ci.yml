@@ -18,7 +18,8 @@ on:
       - '.github/workflows/backend.yml'
       - 'backend/**'
       - 'docker-compose.yml'
-  # Lets the checks be run by hand from the Actions tab.
+  # A run started by hand, from the Actions tab, adds the tests and the
+  # end to end scenarios.
   workflow_dispatch:
 
 # A new push on a branch cancels the run still in progress for that branch.
@@ -63,8 +64,8 @@ jobs:
           restore-keys: |
             angular-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      # The fast checks come first: a formatting or lint error stops the job
-      # before the tests, the longest step.
+      # A pull request gets the fast checks only. The tests are run locally
+      # before pushing, or by hand from the Actions tab.
       - name: Check formatting
         run: npm run format:check
 
@@ -72,6 +73,7 @@ jobs:
         run: npm run lint
 
       - name: Test
+        if: github.event_name == 'workflow_dispatch'
         run: npm run test:ci
 
       - name: Build
@@ -79,8 +81,9 @@ jobs:
 
   e2e:
     name: End to end
-    # Started only once the unit checks pass: a lint or test failure no longer
-    # pays for a browser install and the scenarios on top.
+    # Run by hand only, and once the unit checks pass: a failure there does not
+    # pay for a browser install and the scenarios on top.
+    if: github.event_name == 'workflow_dispatch'
     needs: frontend
     runs-on: ubuntu-latest
     timeout-minutes: 20

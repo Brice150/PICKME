@@ -17,11 +17,14 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}
-  cancel-in-progress: true
+  # A deployment under way is never cut short.
+  cancel-in-progress: false
 
 jobs:
   hosting:
     name: Firebase Hosting
+    # A run started by hand from another branch publishes nothing.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,7 +34,18 @@ jobs:
         with:
           node-version: '22'
 
-      - run: npm ci
+      # Same key as in ci.yml: what is cached here, on main, also serves the
+      # pull requests.
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
 
       - run: npm run build
 

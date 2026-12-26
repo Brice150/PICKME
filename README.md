@@ -185,7 +185,7 @@ quoi le signal n'aurait rien à signaler.
 
 ### Couverture
 
-Les deux builds échouent quand la couverture baisse. Côté back, JaCoCo exige
+Les deux commandes ci-dessous échouent quand la couverture baisse. Côté back, JaCoCo exige
 100 % des instructions **et** des branches sur `service.impl`, `controller` et
 `exception`, classe par classe. Côté front, Vitest exige 98 % des instructions,
 des lignes et des fonctions, et 96 % des branches, que le compteur v8 découpe
@@ -198,16 +198,15 @@ plus finement qu’istanbul ne le faisait sous Karma.
 
 ### Intégration continue
 
-Chaque push et chaque pull request déclenchent trois jobs, en parallèle :
+Les vérifications ne tournent que sur les pull requests prêtes (pas les brouillons) :
 
-- **Frontend** : vérification du formatage Prettier, ESLint, tests Vitest sur
-  jsdom avec seuil de couverture, build de production
-- **End to end** : les parcours Playwright dans Chromium, le rapport étant
-  publié en artefact quand un scénario tombe
-- **Backend** : suite de tests complète et contrôle de couverture, le rapport
-  JaCoCo étant publié en artefact
+- **Frontend** : formatage Prettier, ESLint et build. Les tests Vitest et les parcours
+  Playwright se lancent en local, ou à la main depuis l’onglet Actions
+- **Backend** : seulement si `backend/` change, suite de tests complète et contrôle de
+  couverture
 
-Un nouveau push sur une branche annule le run encore en cours pour cette branche.
+La mise en ligne (`deploy.yml`) ne part que de `main`. Un nouveau push sur une branche
+annule le run de vérification encore en cours.
 
 Dependabot surveille les dépendances npm, Maven et GitHub Actions, groupées par
 famille pour qu'une mise à jour donne une pull request à relire plutôt qu'une par
