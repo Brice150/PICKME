@@ -33,7 +33,9 @@ describe('MatchService', () => {
   afterEach(() => httpController.verify());
 
   it('reads the matches with their conversation', () => {
-    const matches: Match[] = [{ user: userFixture({ id: 2 }), messages: [] }];
+    const matches: Match[] = [
+      { user: userFixture({ id: 2 }), lastMessage: null },
+    ];
     let received: Match[] | undefined;
 
     service.getAllUserMatches().subscribe((response) => (received = response));
@@ -72,5 +74,16 @@ describe('MatchService', () => {
     const request = httpController.expectOne(`${apiUrl}/message/1`);
     expect(request.request.method).toBe('DELETE');
     request.flush(null);
+  });
+
+  it('reads one conversation', () => {
+    service.getConversation(2).subscribe();
+
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      `${environment.apiBaseUrl}/message/2`,
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.withCredentials).toBe(true);
+    request.flush([]);
   });
 });

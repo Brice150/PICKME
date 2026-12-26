@@ -15,11 +15,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -117,5 +119,19 @@ class MessageControllerTest {
       .andExpect(status().isNotFound())
       .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
       .andExpect(content().string("Message by id 10 was not found"));
+  }
+
+  @Test
+  @DisplayName("reads a conversation with a match, and refuses any other")
+  void getConversationReadsOrRefuses() throws Exception {
+    when(messageService.getConversation(2L))
+      .thenReturn(Optional.of(List.of(new Message("hello", null, "me", 1L, 2L))));
+    when(messageService.getConversation(3L)).thenReturn(Optional.empty());
+
+    mockMvc.perform(get("/message/2"))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$[0].content").value("hello"));
+    mockMvc.perform(get("/message/3"))
+      .andExpect(status().isForbidden());
   }
 }

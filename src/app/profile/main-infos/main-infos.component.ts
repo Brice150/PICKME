@@ -12,21 +12,15 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { SliderComponent } from '@brice150/socle-ui/slider';
+import { fieldError } from '../../core/utils/field-error';
 import { User } from '../../core/interfaces/user';
-import { MatSliderModule } from '@angular/material/slider';
 import { ConnectService } from '../../core/services/connect.service';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-main-infos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    MatSliderModule,
-    MatFormFieldModule,
-    MatInputModule,
-  ],
+  imports: [ReactiveFormsModule, SliderComponent],
   templateUrl: './main-infos.component.html',
   styleUrl: './main-infos.component.css',
 })
@@ -60,7 +54,7 @@ export class MainInfosComponent implements OnInit {
         this.user().geolocation?.distanceSearch,
         [Validators.required],
       ],
-      height: [this.user().height, Validators.required],
+      height: [this.user().height ?? 170, Validators.required],
     });
   }
 
@@ -97,5 +91,9 @@ export class MainInfosComponent implements OnInit {
       });
       this.mainInfosForm.markAsPristine();
     }
+  }
+
+  error(name: string, label: string): string | undefined {
+    return fieldError(this.mainInfosForm.get(name), label);
   }
 }

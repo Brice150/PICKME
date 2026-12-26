@@ -28,6 +28,8 @@ public interface UserService extends UserDetailsService {
    */
   List<Match> getAllUserMatches();
 
+  boolean isMatch(Long userId);
+
   /**
    * Applies the submitted fields to the connected account, leaving the others untouched.
    *

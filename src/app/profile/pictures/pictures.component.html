@@ -1,47 +1,44 @@
-<div class="container">
-  <div class="picture-container">
-    @if (pictures().length !== 0) {
-      <swiper-container
-        #carousel
-        effect="cards"
-        mousewheel="true"
-        (swiperslidechange)="onSlideChange()"
+<ul class="grid">
+  @for (picture of pictures(); track picture.id) {
+    <li>
+      <app-picture
+        [picture]="picture"
+        [isLoading]="isLoading()"
+        (deleteEvent)="deletePicture(picture.id)"
+        (selectMainEvent)="selectMainPicture(picture.id)"
+      />
+    </li>
+  }
+  @for (slot of freeSlots(); track slot) {
+    <li>
+      <button
+        type="button"
+        class="slot"
+        title="Add Picture"
+        aria-label="Add Picture"
+        [disabled]="isLoading()"
+        (click)="imageInput.click()"
       >
-        @for (picture of pictures(); track picture.id; let index = $index) {
-          <swiper-slide lazy="true">
-            <app-picture
-              loading="true"
-              [picture]="picture"
-              [display]="index === activeIndex()"
-              [isLoading]="isLoading()"
-              (deleteEvent)="deletePicture(picture.id)"
-              (selectMainEvent)="selectMainPicture(picture.id)"
-            ></app-picture>
-          </swiper-slide>
-        }
-      </swiper-container>
-    } @else {
-      <img [src]="imagePath + 'No-Image.png'" [alt]="user()?.nickname" />
-    }
-  </div>
-  <div class="button-container">
-    <label
-      for="image"
-      class="add"
-      title="Add Picture"
-      [ngClass]="{ disabled: isLoading() }"
-    >
-      Add picture</label
-    >
-    <input
-      #imageInput
-      type="file"
-      id="image"
-      (change)="addPicture($any($event.target).files)"
-      name="files"
-      accept=".jpg, .jpeg, .png"
-      multiple
-      [disabled]="isLoading()"
-    />
-  </div>
-</div>
+        <i class="bx bx-plus" aria-hidden="true"></i>
+      </button>
+    </li>
+  }
+</ul>
+<input
+  #imageInput
+  type="file"
+  id="image"
+  class="visually-hidden"
+  tabindex="-1"
+  aria-label="Choose pictures"
+  accept="image/jpeg,image/png"
+  multiple
+  (change)="addPicture(imageInput.files)"
+/>
+<p class="hint">
+  @if (isLoading()) {
+    <ui-spinner label="Saving your pictures" [showLabel]="true" size="sm" />
+  } @else {
+    Up to 6 pictures. The main one is what others see first.
+  }
+</p>

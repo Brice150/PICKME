@@ -34,13 +34,13 @@ describe('NotificationComponent', () => {
   it('highlights a notification that has not been seen yet', () => {
     render({ seen: false });
 
-    expect(fixture.nativeElement.querySelector('.gold')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.unseen')).not.toBeNull();
   });
 
   it('tones down a notification already seen', () => {
     render({ seen: true });
 
-    expect(fixture.nativeElement.querySelector('.gold')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.unseen')).toBeNull();
   });
 
   it('shows the hour alone for a notification of the day', () => {
@@ -50,5 +50,19 @@ describe('NotificationComponent', () => {
     render({ date: today });
 
     expect(fixture.nativeElement.textContent).toContain('09:30');
+  });
+
+  it('titles each kind of news', () => {
+    const titles = ['match', 'unmatch', 'delete', 'Bob'].map((link) => {
+      render({ link });
+      return fixture.nativeElement.querySelector('.title').textContent.trim();
+    });
+
+    expect(titles).toEqual([
+      'New match',
+      'Match ended',
+      'Account closed',
+      'Message from Bob',
+    ]);
   });
 });

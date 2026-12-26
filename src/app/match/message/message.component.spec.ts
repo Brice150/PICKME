@@ -28,14 +28,16 @@ describe('MessageComponent', () => {
   it('lines up a message of the other profile on the left', () => {
     render({ sender: 'Alice' });
 
-    expect(fixture.nativeElement.querySelector('.left')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.right')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.line:not(.mine)'),
+    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.mine')).toBeNull();
   });
 
   it('lines up a message of the connected user on the right', () => {
     render({ sender: 'Bob' });
 
-    expect(fixture.nativeElement.querySelector('.right')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.line.mine')).not.toBeNull();
   });
 
   it('displays the content of the message', () => {
@@ -56,18 +58,29 @@ describe('MessageComponent', () => {
   });
 
   it('only offers to edit a message written by the connected user', () => {
+    let edits = 0;
+    fixture.componentInstance.editEvent.subscribe(() => edits++);
     render({ sender: 'Bob', content: 'hello' });
-    expect(fixture.nativeElement.querySelector('.container').title).toBe(
-      'Update Message',
-    );
+    fixture.nativeElement.querySelector('[title="Update Message"]').click();
+    expect(edits).toBe(1);
 
     render({ sender: 'Alice', content: 'hello' });
-    expect(fixture.nativeElement.querySelector('.container').title).toBe('');
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
   });
 
   it('never offers to edit a message already deleted', () => {
     render({ sender: 'Bob', content: undefined });
 
-    expect(fixture.nativeElement.querySelector('.container').title).toBe('');
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+
+  it('announces the day it opens', () => {
+    fixture.componentRef.setInput('showDay', true);
+
+    render({ date: new Date(2026, 0, 1) });
+
+    expect(fixture.nativeElement.querySelector('.day').textContent).toContain(
+      '1 January',
+    );
   });
 });

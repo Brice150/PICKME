@@ -12,14 +12,12 @@ export class ProfileService {
   private readonly http = inject(HttpClient);
   private readonly apiServerUrl = environment.apiBaseUrl;
 
-  addPicture(pictureContent: string): Observable<Picture> {
-    return this.http.post<Picture>(
-      `${this.apiServerUrl}/picture`,
-      pictureContent,
-      {
-        withCredentials: true,
-      },
-    );
+  addPicture(picture: Blob): Observable<Picture> {
+    const form = new FormData();
+    form.append('file', picture, 'picture.jpg');
+    return this.http.post<Picture>(`${this.apiServerUrl}/picture`, form, {
+      withCredentials: true,
+    });
   }
 
   selectMainPicture(pictureId: number): Observable<void> {

@@ -1,14 +1,19 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   OnInit,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { ToastrService } from 'ngx-toastr';
+import { RouterLink } from '@angular/router';
+import { ToastService } from '../core/services/toast.service';
+import { lifestyleOf } from '../core/utils/lifestyle';
+import { pictureUrl } from '../core/utils/picture-url';
+import { APP_VERSION } from '../changelog/releases';
+import { AgePipe } from '../shared/pipes/age.pipe';
 import { Geolocation } from '../core/interfaces/geolocation';
 import { User } from '../core/interfaces/user';
 import { ConnectService } from '../core/services/connect.service';
@@ -25,7 +30,8 @@ import { PreferencesComponent } from './preferences/preferences.component';
   selector: 'app-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MatExpansionModule,
+    AgePipe,
+    RouterLink,
     PasswordComponent,
     DescriptionComponent,
     GenderAgeComponent,
@@ -39,7 +45,7 @@ import { PreferencesComponent } from './preferences/preferences.component';
 })
 export class ProfileComponent implements OnInit {
   private readonly connectService = inject(ConnectService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
   private readonly profileService = inject(ProfileService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -51,6 +57,27 @@ export class ProfileComponent implements OnInit {
     ...this.connectService.connectedUser()!,
   });
   geolocation: Geolocation = {} as Geolocation;
+
+  readonly version = APP_VERSION;
+  /** Changes on every update of the account: the profile itself is edited in place. */
+  readonly avatar = computed(() =>
+    pictureUrl(this.connectService.connectedUser()?.pictures?.[0], true),
+  );
+  /** Share of what makes a profile worth a like: pictures, a few words and a way of life. */
+  readonly completion = computed(() => {
+    const user = this.connectService.connectedUser();
+    if (!user) {
+      return 0;
+    }
+    const filled = [
+      !!user.pictures?.length,
+      (user.pictures?.length ?? 0) >= 3,
+      !!user.description,
+      !!user.height,
+      lifestyleOf(user).length >= 4,
+    ].filter(Boolean).length;
+    return filled * 20;
+  });
 
   ngOnInit(): void {
     this.connectService
@@ -80,32 +107,21 @@ export class ProfileComponent implements OnInit {
         this.connectService.connectedUser.set(updatedUser);
       },
       complete: () => {
-        this.toastr.success('Your profile has been updated', message, {
-          positionClass: 'toast-bottom-center',
-          toastClass: 'ngx-toastr custom',
-        });
+        this.toast.success('Your profile has been updated', message);
       },
     });
   }
 
   refreshUser(message: string): void {
+    const texts: Record<string, string> = {
+      'Main Picture Selected': 'Your main picture has been selected',
+      'Picture Deleted': 'Picture has been deleted',
+      'Picture Added': 'Picture has been added',
+    };
     this.connectService.getConnectedUser().subscribe({
       next: () => {
-        if (message && message === 'Main Picture Selected') {
-          this.toastr.success('Your main picture has been selected', message, {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom gold',
-          });
-        } else if (message && message === 'Picture Deleted') {
-          this.toastr.success('Picture has been deleted', message, {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom',
-          });
-        } else if (message && message === 'Picture Added') {
-          this.toastr.success('Picture has been added', message, {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom',
-          });
+        if (texts[message]) {
+          this.toast.success(texts[message], message);
         }
       },
     });
@@ -118,14 +134,7 @@ export class ProfileComponent implements OnInit {
         this.connectService.logout();
       },
       complete: () => {
-        this.toastr.success(
-          'Your account has been deleted',
-          'Account Deleted',
-          {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom',
-          },
-        );
+        this.toast.success('Your account has been deleted', 'Account Deleted');
       },
     });
   }

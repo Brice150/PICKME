@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -14,27 +13,16 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../core/services/toast.service';
 import { User } from '../../core/interfaces/user';
 import { ConnectService } from '../../core/services/connect.service';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { SpinnerComponent } from '@brice150/socle-ui/spinner';
+import { fieldError } from '../../core/utils/field-error';
 
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    NgClass,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    LoadingComponent,
-  ],
+  imports: [ReactiveFormsModule, SpinnerComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
@@ -42,7 +30,7 @@ export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly connectService = inject(ConnectService);
   private readonly router = inject(Router);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
 
   loginForm!: FormGroup;
   readonly hide = signal(true);
@@ -78,27 +66,22 @@ export class LoginComponent implements OnInit {
           this.loading.set(false);
           if (!error.error.error && error.error.includes('Bad credentials')) {
             this.invalidLogin.set(true);
-            this.toastr.error('Wrong email or password !', 'Bad Credentials', {
-              positionClass: 'toast-bottom-center',
-              toastClass: 'ngx-toastr custom error',
-            });
+            this.toast.error('Wrong email or password !', 'Bad Credentials');
             setTimeout(() => {
               this.invalidLogin.set(false);
             }, 2000);
           } else {
-            this.toastr.error(error.message, 'Error', {
-              positionClass: 'toast-bottom-center',
-              toastClass: 'ngx-toastr custom error',
-            });
+            this.toast.error(error.message, 'Error');
           }
         },
         complete: () => {
-          this.toastr.success('You are logged in !', 'Logged In', {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom gold',
-          });
+          this.toast.celebrate('You are logged in !', 'Logged In');
         },
       });
     }
+  }
+
+  error(name: string, label: string): string | undefined {
+    return fieldError(this.loginForm.get(name), label);
   }
 }

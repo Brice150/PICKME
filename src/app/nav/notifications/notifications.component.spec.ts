@@ -56,8 +56,19 @@ describe('NotificationsComponent', () => {
     fixture.componentRef.setInput('notifications', notifications);
     fixture.detectChanges();
 
-    fixture.nativeElement.querySelector('app-notification').click();
+    fixture.nativeElement.querySelector('app-notification button').click();
 
     expect(goTos).toBe(1);
+  });
+
+  it('can be closed', () => {
+    let closed = 0;
+    component.closeEvent.subscribe(() => closed++);
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('[title="Close"]').click();
+
+    expect(closed).toBe(1);
+    expect(fixture.nativeElement.textContent).toContain('Nothing new');
   });
 });

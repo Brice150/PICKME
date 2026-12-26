@@ -12,7 +12,10 @@ import com.packages.backend.model.entity.Preferences;
 import com.packages.backend.model.entity.Stats;
 import com.packages.backend.model.entity.User;
 import com.packages.backend.repository.MessageRepository;
+import com.packages.backend.repository.PictureRepository;
 import com.packages.backend.repository.UserRepository;
+import com.packages.backend.model.entity.Message;
+import com.packages.backend.model.entity.Picture;
 import com.packages.backend.service.DistanceService;
 import com.packages.backend.service.RegistrationResult;
 import com.packages.backend.service.UserService;
@@ -24,6 +27,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -46,7 +52,10 @@ public class UserServiceImpl implements UserService {
   private final PasswordEncoder passwordEncoder;
   private final DistanceService distanceService;
 
-  public UserServiceImpl(UserRepository userRepository, MessageRepository messageRepository, PasswordEncoder passwordEncoder, UserDTOMapper userDTOMapper, UserDTOMapperRestricted userDTOMapperRestricted, DistanceService distanceService) {
+  private final PictureRepository pictureRepository;
+
+  public UserServiceImpl(UserRepository userRepository, MessageRepository messageRepository, PasswordEncoder passwordEncoder, UserDTOMapper userDTOMapper, UserDTOMapperRestricted userDTOMapperRestricted, DistanceService distanceService, PictureRepository pictureRepository) {
+    this.pictureRepository = pictureRepository;
     this.userRepository = userRepository;
     this.messageRepository = messageRepository;
     this.passwordEncoder = passwordEncoder;
@@ -93,13 +102,47 @@ public class UserServiceImpl implements UserService {
   @Transactional(readOnly = true)
   public List<Match> getAllUserMatches() {
     User connectedUser = getConnectedUser();
-    return userRepository.getAllUserMatches(connectedUser.getId()).stream()
+    List<User> matchedUsers = userRepository.getAllUserMatches(connectedUser.getId());
+    if (matchedUsers.isEmpty()) {
+      return List.of();
+    }
+    // One query for the pictures and one for the previews, whatever the number of matches. A match
+    // carries its main picture only and its last message: the album and the conversation are read
+    // when they are opened.
+    Map<Long, List<Picture>> picturesByUserId = pictureRepository
+      .findDisplayedPicturesByUserIds(matchedUsers.stream().map(User::getId).toList()).stream()
+      .collect(Collectors.groupingBy(picture -> picture.getFkUser().getId()));
+    Map<Long, Message> previewByUserId = messageRepository.getLatestMessagesByUser(connectedUser.getId()).stream()
+      .collect(Collectors.toMap(
+        message -> connectedUser.getId().equals(message.getFkSender()) ? message.getFkReceiver() : message.getFkSender(),
+        Function.identity(),
+        this::preferredPreview));
+    return matchedUsers.stream()
       .map(user -> {
         user.getGeolocation().setDistance(distanceService.calculateDistance(connectedUser, user).longValue());
-        return userDTOMapperRestricted.apply(user);
+        return new Match(
+          userDTOMapperRestricted.apply(user, picturesByUserId.getOrDefault(user.getId(), List.of())),
+          previewByUserId.get(user.getId()));
       })
-      .map(user -> new Match(user, messageRepository.getUserMessagesByFk(connectedUser.getId(), user.id())))
       .toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public boolean isMatch(Long userId) {
+    User connectedUser = getConnectedUser();
+    return !connectedUser.getId().equals(userId) && userRepository.getAllUserMatches(connectedUser.getId()).stream()
+      .anyMatch(user -> user.getId().equals(userId));
+  }
+
+  /**
+   * The latest message still readable wins over a deleted one.
+   */
+  private Message preferredPreview(Message first, Message second) {
+    if ((first.getContent() == null) != (second.getContent() == null)) {
+      return first.getContent() == null ? second : first;
+    }
+    return first.getId() > second.getId() ? first : second;
   }
 
   @Override

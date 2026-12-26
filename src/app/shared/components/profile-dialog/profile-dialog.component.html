@@ -1,0 +1,79 @@
+<div class="photo">
+  <app-photo-viewer [photos]="photos()" [name]="user.nickname" />
+  <button type="button" class="close" title="Close" (click)="close()">
+    <i class="bx bx-x" aria-hidden="true"></i>
+  </button>
+</div>
+
+<div class="body">
+  <h2>
+    {{ user.nickname }} <span class="age">{{ user.birthDate | age }}</span>
+  </h2>
+  <p class="facts">
+    <span
+      ><i class="bx bx-briefcase" aria-hidden="true"></i>{{ user.job }}</span
+    >
+    <span><i class="bx bx-map" aria-hidden="true"></i>{{ distance }}</span>
+    @if (user.height) {
+      <span
+        ><i class="bx bx-ruler" aria-hidden="true"></i
+        >{{ user.height }} cm</span
+      >
+    }
+  </p>
+  @if (user.description) {
+    <p class="description">{{ user.description }}</p>
+  }
+  @if (lifestyle.length) {
+    <ul class="tags">
+      @for (item of lifestyle; track item.label) {
+        <li class="tag">
+          <i [class]="item.icon" aria-hidden="true"></i>{{ item.label }}
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<div class="actions">
+  @switch (mode) {
+    @case ('select') {
+      <button
+        type="button"
+        class="ui-btn"
+        title="Dislike"
+        (click)="decide('dislike')"
+      >
+        <i class="bx bx-x" aria-hidden="true"></i> Pass
+      </button>
+      <button
+        type="button"
+        class="ui-btn btn-brand"
+        title="Like"
+        (click)="decide('like')"
+      >
+        <i class="bx bxs-heart" aria-hidden="true"></i> Like
+      </button>
+    }
+    @case ('match') {
+      <button
+        type="button"
+        class="ui-btn ui-btn-danger"
+        title="Dislike"
+        (click)="decide('dislike')"
+      >
+        <i class="bx bx-user-x" aria-hidden="true"></i> Unmatch
+      </button>
+    }
+    @case ('admin') {
+      <button
+        type="button"
+        class="ui-btn ui-btn-danger"
+        title="Delete User"
+        (click)="decide('delete')"
+      >
+        <i class="bx bx-trash" aria-hidden="true"></i> Delete account
+      </button>
+    }
+  }
+</div>

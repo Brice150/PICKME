@@ -1,8 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../core/services/toast.service';
 import { of, throwError } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../../testing/spy';
 import { User } from '../../core/interfaces/user';
@@ -19,7 +18,7 @@ describe('LoginComponent', () => {
   let component: LoginComponent;
   let connectService: SpyObj<ConnectService>;
   let router: SpyObj<Router>;
-  let toastr: SpyObj<ToastrService>;
+  let toast: SpyObj<ToastService>;
 
   /** Fills the form with valid credentials. */
   function fillForm(): void {
@@ -29,14 +28,13 @@ describe('LoginComponent', () => {
   beforeEach(async () => {
     connectService = createSpyObj<ConnectService>(['login']);
     router = createSpyObj<Router>(['navigate']);
-    toastr = createSpyObj<ToastrService>(['success', 'error']);
+    toast = createSpyObj<ToastService>(['success', 'error', 'celebrate']);
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
       providers: [
-        provideNoopAnimations(),
         { provide: ConnectService, useValue: connectService },
         { provide: Router, useValue: router },
-        { provide: ToastrService, useValue: toastr },
+        { provide: ToastService, useValue: toast },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(LoginComponent);
@@ -76,7 +74,7 @@ describe('LoginComponent', () => {
     expect(connectService.login).toHaveBeenCalledWith(credentials);
     expect(router.navigate).toHaveBeenCalledWith(['/select']);
     expect(component.loading()).toBe(false);
-    expect(toastr.success.mock.lastCall![1]).toBe('Logged In');
+    expect(toast.celebrate.mock.lastCall![1]).toBe('Logged In');
   });
 
   it('shakes the form on wrong credentials, then settles down', () => {
@@ -91,7 +89,7 @@ describe('LoginComponent', () => {
     component.loginUser(credentials);
 
     expect(component.invalidLogin()).toBe(true);
-    expect(toastr.error.mock.lastCall![1]).toBe('Bad Credentials');
+    expect(toast.error.mock.lastCall![1]).toBe('Bad Credentials');
     expect(router.navigate).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(2000);
@@ -110,7 +108,14 @@ describe('LoginComponent', () => {
     component.loginUser(credentials);
 
     expect(component.invalidLogin()).toBe(false);
-    expect(toastr.error.mock.lastCall![1]).toBe('Error');
+    expect(toast.error.mock.lastCall![1]).toBe('Error');
     expect(component.loading()).toBe(false);
+  });
+
+  it('explains what is wrong under a field left behind', () => {
+    component.loginForm.markAllAsTouched();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Email is required');
   });
 });

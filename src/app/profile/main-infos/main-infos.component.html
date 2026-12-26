@@ -1,44 +1,52 @@
 <form [formGroup]="mainInfosForm" (ngSubmit)="updateMainInfos()">
-  <mat-form-field color="accent">
-    <mat-label>Nickname</mat-label>
-    <input matInput formControlName="nickname" required />
-    @if (mainInfosForm.get('nickname')!.hasError('required')) {
-      <mat-error>Nickname is required</mat-error>
-    } @else if (mainInfosForm.get('nickname')!.hasError('minlength')) {
-      <mat-error>Nickname is too short</mat-error>
-    } @else if (mainInfosForm.get('nickname')!.hasError('maxlength')) {
-      <mat-error>Nickname is too long</mat-error>
-    }
-  </mat-form-field>
-  <mat-form-field color="accent">
-    <mat-label>Job</mat-label>
-    <input matInput formControlName="job" required />
-    @if (mainInfosForm.get('job')!.hasError('required')) {
-      <mat-error>Job is required</mat-error>
-    } @else if (mainInfosForm.get('job')!.hasError('minlength')) {
-      <mat-error>Job is too short</mat-error>
-    } @else if (mainInfosForm.get('job')!.hasError('maxlength')) {
-      <mat-error>Job is too long</mat-error>
-    }
-  </mat-form-field>
-  <div class="slide-container">
-    <span>Max Distance</span>
-    <mat-slider min="10" max="500" discrete step="10">
-      <input matSliderThumb formControlName="distanceSearch" />
-    </mat-slider>
-  </div>
-  <div class="slide-container">
-    <span>Height</span>
-    <mat-slider min="140" max="220" discrete>
-      <input matSliderThumb formControlName="height" />
-    </mat-slider>
-  </div>
-  <div class="button-container">
-    @if (mainInfosForm.dirty) {
-      <button type="button" title="Cancel" (click)="cancel()">Cancel</button>
-    }
-    @if (mainInfosForm.valid && mainInfosForm.dirty) {
-      <button title="Update" type="submit">Update</button>
+  <div class="field" [class.is-invalid]="error('nickname', 'Nickname')">
+    <label for="profile-nickname">Nickname</label>
+    <div class="control">
+      <input id="profile-nickname" formControlName="nickname" />
+    </div>
+    @if (error('nickname', 'Nickname'); as message) {
+      <span class="field-error">{{ message }}</span>
     }
   </div>
+  <div class="field" [class.is-invalid]="error('job', 'Job')">
+    <label for="profile-job">Job</label>
+    <div class="control">
+      <input id="profile-job" formControlName="job" />
+    </div>
+    @if (error('job', 'Job'); as message) {
+      <span class="field-error">{{ message }}</span>
+    }
+  </div>
+  <ui-slider
+    class="field"
+    label="Max Distance"
+    unit="km"
+    [min]="10"
+    [max]="500"
+    [step]="10"
+    formControlName="distanceSearch"
+  />
+  <ui-slider
+    class="field"
+    label="Height"
+    unit="cm"
+    [min]="140"
+    [max]="220"
+    formControlName="height"
+  />
+  @if (mainInfosForm.dirty) {
+    <div class="form-actions">
+      <button type="button" class="ui-btn" title="Cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        type="submit"
+        class="ui-btn btn-brand"
+        title="Update"
+        [disabled]="mainInfosForm.invalid"
+      >
+        Save
+      </button>
+    </div>
+  }
 </form>

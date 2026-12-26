@@ -1,191 +1,204 @@
 @if (!loading()) {
-  <form [formGroup]="registerForm" (ngSubmit)="registerUser()">
-    <mat-stepper
-      orientation="vertical"
-      [linear]="true"
-      #stepper
-      background="none"
-    >
-      <mat-step [stepControl]="firstFormGroup" [formGroup]="firstFormGroup">
-        <ng-template matStepLabel>Main Infos</ng-template>
-        <mat-form-field color="accent">
-          <mat-label>Nickname</mat-label>
-          <input matInput formControlName="nickname" required />
-          @if (firstFormGroup.get('nickname')!.hasError('required')) {
-            <mat-error>Nickname is required</mat-error>
-          } @else if (firstFormGroup.get('nickname')!.hasError('minlength')) {
-            <mat-error>Nickname is too short</mat-error>
-          } @else if (firstFormGroup.get('nickname')!.hasError('maxlength')) {
-            <mat-error>Nickname is too long</mat-error>
-          }
-        </mat-form-field>
-        <mat-form-field color="accent">
-          <mat-label>Job</mat-label>
-          <input matInput formControlName="job" required />
-          @if (firstFormGroup.get('job')!.hasError('required')) {
-            <mat-error>Job is required</mat-error>
-          } @else if (firstFormGroup.get('job')!.hasError('minlength')) {
-            <mat-error>Job is too short</mat-error>
-          } @else if (firstFormGroup.get('job')!.hasError('maxlength')) {
-            <mat-error>Job is too long</mat-error>
-          }
-        </mat-form-field>
-        <mat-form-field color="accent">
-          <mat-label>Birth Date</mat-label>
-          <input
-            matInput
-            [matDatepicker]="picker"
-            [max]="minDate"
-            formControlName="birthDate"
-          />
-          @if (firstFormGroup.get('birthDate')!.hasError('required')) {
-            <mat-error>Required and you must be at least 18</mat-error>
-          }
-          <mat-datepicker-toggle
-            matIconSuffix
-            [for]="picker"
-          ></mat-datepicker-toggle>
-          <mat-datepicker #picker color="accent"></mat-datepicker>
-        </mat-form-field>
-        <div class="slide-container">
-          <span>Max Distance</span>
-          <mat-slider min="10" max="500" discrete step="10">
-            <input matSliderThumb formControlName="distanceSearch" />
-          </mat-slider>
-        </div>
-      </mat-step>
-      <mat-step
-        [stepControl]="secondFormGroup"
-        [formGroup]="secondFormGroup"
-        [state]="firstFormGroup.valid ? 'number' : 'disabled'"
-      >
-        <ng-template matStepLabel>Gender and Age</ng-template>
-        <mat-form-field color="accent">
-          <mat-label>Gender</mat-label>
-          <mat-select formControlName="gender">
-            @for (gender of genders; track gender) {
-              <mat-option [value]="gender">{{ gender }}</mat-option>
-            }
-          </mat-select>
-          @if (secondFormGroup.get('gender')!.hasError('required')) {
-            <mat-error>Gender is required</mat-error>
-          }
-        </mat-form-field>
-        <mat-form-field color="accent">
-          <mat-label>Gender Search</mat-label>
-          <mat-select formControlName="genderSearch">
-            @for (gender of genders; track gender) {
-              <mat-option [value]="gender">{{ gender }}</mat-option>
-            }
-          </mat-select>
-          @if (secondFormGroup.get('genderSearch')!.hasError('required')) {
-            <mat-error>Gender Search is required</mat-error>
-          }
-        </mat-form-field>
-        <div class="slide-container">
-          <span>Age</span>
-          <mat-slider min="18" max="80" discrete>
-            <input matSliderStartThumb formControlName="minAge" />
-            <input matSliderEndThumb formControlName="maxAge" />
-          </mat-slider>
-        </div>
-      </mat-step>
-      <mat-step
-        [stepControl]="thirdFormGroup"
-        [formGroup]="thirdFormGroup"
-        [state]="secondFormGroup.valid ? 'number' : 'disabled'"
-      >
-        <ng-template matStepLabel>Connection Infos</ng-template>
-        <mat-form-field color="accent">
-          <mat-label>Email</mat-label>
-          <input matInput formControlName="email" required />
-          @if (thirdFormGroup.get('email')!.hasError('required')) {
-            <mat-error>Email is required</mat-error>
-          } @else if (thirdFormGroup.get('email')!.hasError('email')) {
-            <mat-error>Email is invalid</mat-error>
-          } @else if (thirdFormGroup.get('email')!.hasError('maxlength')) {
-            <mat-error>Email is too long</mat-error>
-          }
-        </mat-form-field>
-        <mat-form-field color="accent">
-          <mat-label>Password</mat-label>
-          <input
-            matInput
-            [type]="hide() ? 'password' : 'text'"
-            formControlName="password"
-            required
-          />
-          <button
-            mat-icon-button
-            matSuffix
-            (click)="hide.set(!hide())"
-            [attr.aria-label]="'Hide password'"
-            [attr.aria-pressed]="hide()"
-            type="button"
-          >
-            <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-          @if (thirdFormGroup.get('password')!.hasError('required')) {
-            <mat-error>Password is required</mat-error>
-          } @else if (thirdFormGroup.get('password')!.hasError('minlength')) {
-            <mat-error>Password is too short</mat-error>
-          } @else if (thirdFormGroup.get('password')!.hasError('maxlength')) {
-            <mat-error>Password is too long</mat-error>
-          }
-        </mat-form-field>
-        <mat-form-field color="accent">
-          <mat-label>Password Confirmation</mat-label>
-          <input
-            matInput
-            [type]="hideDuplicate() ? 'password' : 'text'"
-            formControlName="passwordDuplicate"
-            required
-          />
-          <button
-            mat-icon-button
-            matSuffix
-            (click)="hideDuplicate.set(!hideDuplicate())"
-            [attr.aria-label]="'Hide password'"
-            [attr.aria-pressed]="hideDuplicate()"
-            type="button"
-          >
-            <mat-icon>{{
-              hideDuplicate() ? 'visibility_off' : 'visibility'
-            }}</mat-icon>
-          </button>
-          @if (thirdFormGroup.get('passwordDuplicate')!.hasError('required')) {
-            <mat-error>Password is required</mat-error>
-          } @else if (
-            thirdFormGroup.get('passwordDuplicate')!.hasError('minlength')
-          ) {
-            <mat-error>Password is too short</mat-error>
-          } @else if (
-            thirdFormGroup.get('passwordDuplicate')!.hasError('maxlength')
-          ) {
-            <mat-error>Password is too long</mat-error>
-          } @else if (
-            thirdFormGroup
-              .get('passwordDuplicate')!
-              .hasError('passwordMismatch')
-          ) {
-            <mat-error>Passwords don't match</mat-error>
-          }
-        </mat-form-field>
-        <div class="button-container">
-          @if (
-            registerForm.valid &&
-            thirdFormGroup.get('password')?.value ===
-              thirdFormGroup.get('passwordDuplicate')?.value
-          ) {
-            <button title="Register" type="submit">Register</button>
+  <ui-stepper [steps]="steps" [current]="step()" />
+
+  <form [formGroup]="registerForm" (ngSubmit)="submit()" novalidate>
+    @if (step() === 0) {
+      <div [formGroup]="firstFormGroup">
+        <div class="field" [class.is-invalid]="error('nickname', 'Nickname')">
+          <label for="register-nickname">Nickname</label>
+          <div class="control">
+            <input id="register-nickname" formControlName="nickname" />
+          </div>
+          @if (error('nickname', 'Nickname'); as message) {
+            <span class="field-error">{{ message }}</span>
           }
         </div>
-      </mat-step>
-      <ng-template matStepperIcon="disabled">
-        <i class="bx bx-block"></i>
-      </ng-template>
-    </mat-stepper>
+        <div class="field" [class.is-invalid]="error('job', 'Job')">
+          <label for="register-job">Job</label>
+          <div class="control">
+            <input id="register-job" formControlName="job" />
+          </div>
+          @if (error('job', 'Job'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        <div
+          class="field"
+          [class.is-invalid]="error('birthDate', 'Birth date')"
+        >
+          <label for="register-birth">Birth Date</label>
+          <div class="control">
+            <input
+              id="register-birth"
+              type="date"
+              formControlName="birthDate"
+              [max]="maxBirthDate"
+              autocomplete="bday"
+            />
+          </div>
+          @if (error('birthDate', 'Birth date')) {
+            <span class="field-error"
+              >Required and you must be at least 18</span
+            >
+          }
+        </div>
+        <ui-slider
+          class="field"
+          label="Max Distance"
+          unit="km"
+          [min]="10"
+          [max]="500"
+          [step]="10"
+          formControlName="distanceSearch"
+        />
+      </div>
+    }
+
+    @if (step() === 1) {
+      <div [formGroup]="secondFormGroup">
+        <div class="field">
+          <span class="field-label">I am</span>
+          <ui-segmented
+            label="Gender"
+            [block]="true"
+            [options]="genders"
+            [value]="secondFormGroup.value.gender"
+            (valueChange)="choose('gender', $event)"
+          />
+          @if (error('gender', 'Gender'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        <div class="field">
+          <span class="field-label">I am looking for</span>
+          <ui-segmented
+            label="Gender Search"
+            [block]="true"
+            [options]="genders"
+            [value]="secondFormGroup.value.genderSearch"
+            (valueChange)="choose('genderSearch', $event)"
+          />
+          @if (error('genderSearch', 'Gender Search'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        <ui-slider
+          class="field"
+          label="Minimum age"
+          unit="years"
+          [min]="18"
+          [max]="80"
+          formControlName="minAge"
+        />
+        <ui-slider
+          class="field"
+          label="Maximum age"
+          unit="years"
+          [min]="18"
+          [max]="80"
+          formControlName="maxAge"
+        />
+      </div>
+    }
+
+    @if (step() === 2) {
+      <div [formGroup]="thirdFormGroup">
+        <div class="field" [class.is-invalid]="error('email', 'Email')">
+          <label for="register-email">Email</label>
+          <div class="control">
+            <input
+              id="register-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+            />
+          </div>
+          @if (error('email', 'Email'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        <div class="field" [class.is-invalid]="error('password', 'Password')">
+          <label for="register-password">Password</label>
+          <div class="control">
+            <input
+              id="register-password"
+              [type]="hide() ? 'password' : 'text'"
+              formControlName="password"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="icon-btn"
+              aria-label="Show password"
+              [attr.aria-pressed]="!hide()"
+              (click)="hide.set(!hide())"
+            >
+              <i
+                [class]="hide() ? 'bx bx-hide' : 'bx bx-show'"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+          @if (error('password', 'Password'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        <div
+          class="field"
+          [class.is-invalid]="error('passwordDuplicate', 'Password')"
+        >
+          <label for="register-confirmation">Password Confirmation</label>
+          <div class="control">
+            <input
+              id="register-confirmation"
+              [type]="hideDuplicate() ? 'password' : 'text'"
+              formControlName="passwordDuplicate"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="icon-btn"
+              aria-label="Show confirmation"
+              [attr.aria-pressed]="!hideDuplicate()"
+              (click)="hideDuplicate.set(!hideDuplicate())"
+            >
+              <i
+                [class]="hideDuplicate() ? 'bx bx-hide' : 'bx bx-show'"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+          @if (error('passwordDuplicate', 'Password'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="nav">
+      @if (step() > 0) {
+        <button type="button" class="ui-btn" (click)="previous()">Back</button>
+      }
+      @if (step() < steps.length - 1) {
+        <button type="submit" class="ui-btn btn-brand next" title="Next">
+          Continue
+        </button>
+      } @else {
+        <button
+          type="submit"
+          class="ui-btn btn-brand next"
+          title="Register"
+          [disabled]="
+            registerForm.invalid ||
+            thirdFormGroup.value.password !==
+              thirdFormGroup.value.passwordDuplicate
+          "
+        >
+          Register
+        </button>
+      }
+    </div>
   </form>
 } @else {
-  <app-loading></app-loading>
+  <div class="loading-zone"><ui-spinner label="Creating your account" /></div>
 }

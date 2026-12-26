@@ -1,30 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../../testing/spy';
 import { userFixture } from '../../core/testing/user.fixture';
-import { MoreInfoComponent } from '../../shared/components/more-info/more-info.component';
+import { DialogService } from '../../core/services/dialog.service';
 import { UserCardComponent } from './user-card.component';
 
 describe('UserCardComponent', () => {
   const user = userFixture({ id: 2, nickname: 'Alice' });
   let fixture: ComponentFixture<UserCardComponent>;
   let component: UserCardComponent;
-  let dialog: SpyObj<MatDialog>;
+  let dialogService: SpyObj<DialogService>;
   let deletions: number;
 
-  /** Makes the profile sheet close with the answer of the administrator. */
-  function answerMoreInfo(deleted: boolean): void {
-    dialog.open.mockReturnValue({
-      afterClosed: () => of(deleted),
-    } as MatDialogRef<MoreInfoComponent>);
-  }
-
   beforeEach(async () => {
-    dialog = createSpyObj<MatDialog>(['open']);
+    dialogService = createSpyObj<DialogService>(['confirm', 'openProfile']);
     await TestBed.configureTestingModule({
       imports: [UserCardComponent],
-      providers: [{ provide: MatDialog, useValue: dialog }],
+      providers: [{ provide: DialogService, useValue: dialogService }],
     }).compileComponents();
     fixture = TestBed.createComponent(UserCardComponent);
     component = fixture.componentInstance;
@@ -36,7 +28,6 @@ describe('UserCardComponent', () => {
 
   it('identifies the account by its email', () => {
     expect(fixture.nativeElement.textContent).toContain(user.email);
-    expect(fixture.nativeElement.querySelector('img').alt).toBe('Alice');
   });
 
   it('falls back on a placeholder for an account without a picture', () => {
@@ -45,39 +36,50 @@ describe('UserCardComponent', () => {
     );
   });
 
-  it('shows the main picture of an account that has one', () => {
+  it('shows the thumbnail of the main picture of an account that has one', () => {
     fixture.componentRef.setInput(
       'user',
       userFixture({
         id: 2,
         pictures: [
-          { id: 1, content: 'data:image/jpeg;base64,x', isMainPicture: true },
+          {
+            id: 1,
+            thumbnailUrl: '/picture/file/a_thumb.jpg',
+            isMainPicture: true,
+          },
         ],
       }),
     );
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('img').src).toContain(
-      'data:image/jpeg;base64,x',
+      '/picture/file/a_thumb.jpg',
     );
   });
 
   it('opens the profile sheet with the powers of an administrator', () => {
-    answerMoreInfo(false);
+    dialogService.openProfile.mockReturnValue(of(undefined));
 
     component.moreInfo();
 
-    expect(dialog.open).toHaveBeenCalledWith(MoreInfoComponent, {
-      data: { user, adminMode: true, matchMode: false },
+    expect(dialogService.openProfile).toHaveBeenCalledWith({
+      user,
+      mode: 'admin',
     });
+    expect(dialogService.confirm).not.toHaveBeenCalled();
     expect(deletions).toBe(0);
   });
 
-  it('reports the deletion decided from the profile sheet', () => {
-    answerMoreInfo(true);
+  it('reports the deletion once confirmed', () => {
+    dialogService.openProfile.mockReturnValue(of('delete'));
+    dialogService.confirm.mockReturnValueOnce(of(false));
+    component.moreInfo();
+    expect(deletions).toBe(0);
 
+    dialogService.confirm.mockReturnValueOnce(of(true));
     component.moreInfo();
 
+    expect(dialogService.confirm).toHaveBeenCalledWith('delete this user');
     expect(deletions).toBe(1);
   });
 });

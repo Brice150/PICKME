@@ -35,11 +35,11 @@ class MatchControllerTest {
   private UserService userService;
 
   @Test
-  @DisplayName("exposes the matches with their conversation")
-  void getAllUserMatchesExposesTheConversations() throws Exception {
+  @DisplayName("exposes the matches with their last message")
+  void getAllUserMatchesExposesTheLastMessage() throws Exception {
     Match match = new Match(
       new UserDTOMapperRestricted().apply(TestFixtures.user(2L)),
-      List.of(new Message("hello", new Date(), "nickname1", 1L, 2L))
+      new Message("hello", new Date(), "nickname1", 1L, 2L)
     );
     when(userService.getAllUserMatches()).thenReturn(List.of(match));
 
@@ -47,6 +47,6 @@ class MatchControllerTest {
       .andExpect(status().isOk())
       .andExpect(jsonPath("$[0].user.id").value(2))
       .andExpect(jsonPath("$[0].user.userRole").value("HIDDEN"))
-      .andExpect(jsonPath("$[0].messages[0].content").value("hello"));
+      .andExpect(jsonPath("$[0].lastMessage.content").value("hello"));
   }
 }

@@ -1,0 +1,79 @@
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 56dvh;
+  width: 100%;
+}
+
+.close {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.body {
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+
+.age {
+  font-weight: 400;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+}
+
+.facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.description {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background-color: var(--surface);
+}
+
+.actions .ui-btn {
+  flex: 1;
+}

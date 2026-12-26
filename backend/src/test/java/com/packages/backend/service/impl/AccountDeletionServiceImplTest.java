@@ -4,7 +4,10 @@ import com.packages.backend.TestFixtures;
 import com.packages.backend.model.entity.Notification;
 import com.packages.backend.model.entity.User;
 import com.packages.backend.model.enums.UserRole;
+import com.packages.backend.model.entity.Picture;
 import com.packages.backend.repository.NotificationRepository;
+import com.packages.backend.repository.PictureRepository;
+import com.packages.backend.service.PictureStorage;
 import com.packages.backend.repository.UserRepository;
 import com.packages.backend.service.DeletedAccountService;
 import com.packages.backend.service.UserService;
@@ -35,6 +38,10 @@ class AccountDeletionServiceImplTest {
   private UserService userService;
   @Mock
   private DeletedAccountService deletedAccountService;
+  @Mock
+  private PictureRepository pictureRepository;
+  @Mock
+  private PictureStorage pictureStorage;
 
   @Captor
   private ArgumentCaptor<List<Notification>> notificationsCaptor;
@@ -49,6 +56,7 @@ class AccountDeletionServiceImplTest {
     User matchedUser = TestFixtures.user(2L);
     when(userService.getConnectedUser()).thenReturn(connectedUser);
     when(userRepository.getAllUserMatches(1L)).thenReturn(List.of(matchedUser));
+    when(pictureRepository.findAllByUserId(1L)).thenReturn(List.of(new Picture("name", true, connectedUser)));
 
     accountDeletionService.deleteConnectedUser();
 
@@ -65,6 +73,7 @@ class AccountDeletionServiceImplTest {
     verify(userRepository).deleteUserGenderAgeByFk(1L);
     verify(userRepository).deleteUserStatsByFk(1L);
     verify(userRepository).deleteUserPicturesByFk(1L);
+    verify(pictureStorage).deleteAfterCommit(List.of("name"));
     verify(userRepository).deleteUserLikesByFk(1L);
     verify(userRepository).deleteUserDislikesByFk(1L);
     verify(userRepository).deleteUserMessagesByFk(1L);

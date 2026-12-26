@@ -12,15 +12,14 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { fieldError } from '../../core/utils/field-error';
 import { User } from '../../core/interfaces/user';
 import { ConnectService } from '../../core/services/connect.service';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-description',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './description.component.html',
   styleUrl: './description.component.css',
 })
@@ -61,5 +60,9 @@ export class DescriptionComponent implements OnInit {
       this.descriptionForm.get('description')?.setValue(user.description);
       this.descriptionForm.markAsPristine();
     }
+  }
+
+  error(): string | undefined {
+    return fieldError(this.descriptionForm.get('description'), 'Description');
   }
 }

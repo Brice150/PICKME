@@ -18,6 +18,13 @@ public class GlobalExceptionHandler {
       .body(exception.getMessage());
   }
 
+  @ExceptionHandler(InvalidPictureException.class)
+  public ResponseEntity<String> handleInvalidPicture(InvalidPictureException exception) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+      .contentType(MediaType.TEXT_PLAIN)
+      .body(exception.getMessage());
+  }
+
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<String> handleInvalidPayload(MethodArgumentNotValidException exception) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)

@@ -1,39 +1,53 @@
-@if (users().length !== 0) {
-  <swiper-container
-    #carousel
-    effect="cards"
-    mousewheel="true"
-    (swiperslidechange)="onSlideChange()"
-  >
-    @for (user of users(); track user.id; let index = $index) {
-      <swiper-slide lazy="true">
+<div class="screen">
+  <h1 class="visually-hidden">Discover</h1>
+  @if (initLoading() || (users().length === 0 && loading())) {
+    <ui-spinner label="Looking for profiles" size="lg" />
+  } @else if (users().length === 0) {
+    <div class="empty panel">
+      <i class="bx bx-search-alt" aria-hidden="true"></i>
+      <h2>No user to show</h2>
+      <p>You should consider increasing max distance and / or age gap</p>
+      <a class="ui-btn btn-brand" routerLink="/profile" title="Go To Profile">
+        Adjust my search
+      </a>
+      <button type="button" class="ui-btn ui-btn-ghost" (click)="loadUsers()">
+        <i class="bx bx-refresh" aria-hidden="true"></i> Check again
+      </button>
+    </div>
+  } @else {
+    <div class="deck">
+      @for (user of deck(); track user.id; let top = $first) {
         <app-card
-          loading="true"
+          [class.behind]="!top"
           [user]="user"
-          [display]="
-            index === activeIndex() && !activeMatchAnimation() && !isLoading()
-          "
-          [activeMatchAnimation]="activeMatchAnimation()"
+          [active]="top"
+          [busy]="busy()"
           (likeEvent)="like(user)"
           (dislikeEvent)="dislike(user)"
+          (infoEvent)="moreInfo(user)"
         ></app-card>
-      </swiper-slide>
-    }
-    <swiper-slide>
-      <app-loading-card
-        [loading]="loading()"
-        [usersNumber]="users().length"
-        (goToActionEvent)="goTo($event)"
-      ></app-loading-card>
-    </swiper-slide>
-  </swiper-container>
-}
-@if (initLoading() || users().length === 0) {
-  <div class="loading-container">
-    <app-loading-card
-      [loading]="initLoading()"
-      [usersNumber]="users().length"
-      (goToActionEvent)="goTo($event)"
-    ></app-loading-card>
+      }
+    </div>
+    <p class="hint">Drag the card, use the buttons or your arrow keys.</p>
+  }
+</div>
+
+@if (matched(); as match) {
+  <div class="match-overlay" role="dialog" aria-label="It's a match">
+    <img [src]="matchedPicture()" [alt]="match.nickname" />
+    <h2>It's a match!</h2>
+    <p>You and {{ match.nickname }} liked each other.</p>
+    <button
+      type="button"
+      class="ui-btn btn-brand"
+      title="View Match"
+      (click)="viewMatch()"
+    >
+      <i class="bx bxs-message-rounded-dots" aria-hidden="true"></i>
+      Send a message
+    </button>
+    <button type="button" class="ui-btn keep" (click)="closeMatch()">
+      Keep swiping
+    </button>
   </div>
 }

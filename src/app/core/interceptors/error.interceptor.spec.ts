@@ -9,7 +9,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../core/services/toast.service';
 import { environment } from '../../../environments/environment';
 import { createSpyObj, SpyObj } from '../../../testing/spy';
 import { ConnectService } from '../services/connect.service';
@@ -19,17 +19,17 @@ describe('errorInterceptor', () => {
   const apiUrl = environment.apiBaseUrl;
   let http: HttpClient;
   let httpController: HttpTestingController;
-  let toastr: SpyObj<ToastrService>;
+  let toast: SpyObj<ToastService>;
   let connectService: SpyObj<ConnectService>;
 
   beforeEach(() => {
-    toastr = createSpyObj<ToastrService>(['error']);
+    toast = createSpyObj<ToastService>(['error']);
     connectService = createSpyObj<ConnectService>(['logout']);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
-        { provide: ToastrService, useValue: toastr },
+        { provide: ToastService, useValue: toast },
         { provide: ConnectService, useValue: connectService },
       ],
     });
@@ -60,19 +60,19 @@ describe('errorInterceptor', () => {
 
   /** Returns the title the toast has been opened with. */
   function toastTitle(): string {
-    return toastr.error.mock.lastCall![1] as string;
+    return toast.error.mock.lastCall![1] as string;
   }
 
   /** Returns the message the toast has been opened with. */
   function toastMessage(): string {
-    return toastr.error.mock.lastCall![0] as string;
+    return toast.error.mock.lastCall![0] as string;
   }
 
   it('leaves the login call alone so that the screen can animate its own error', () => {
     const error = failingRequest(`${apiUrl}/login`, 401);
 
     expect(error.status).toBe(401);
-    expect(toastr.error).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
     expect(connectService.logout).not.toHaveBeenCalled();
   });
 
@@ -130,6 +130,6 @@ describe('errorInterceptor', () => {
     httpController.expectOne(`${apiUrl}/user`).flush({ id: 1 });
 
     expect(received).toEqual({ id: 1 });
-    expect(toastr.error).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });

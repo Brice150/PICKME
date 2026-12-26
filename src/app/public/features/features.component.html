@@ -1,0 +1,39 @@
+<app-public-header />
+
+<div class="page">
+  <nav class="tabs" aria-label="Features">
+    @for (item of features; track item.slug) {
+      <a
+        [routerLink]="['/features', item.slug]"
+        [class.active]="item.slug === feature().slug"
+        [attr.aria-current]="item.slug === feature().slug ? 'page' : null"
+      >
+        <i [class]="item.icon" aria-hidden="true"></i> {{ item.title }}
+      </a>
+    }
+  </nav>
+
+  <section class="intro">
+    <div>
+      <h1>
+        <span class="brand-text">{{ feature().title }}</span>
+      </h1>
+      <p>{{ feature().summary }}</p>
+      <a class="ui-btn btn-brand ui-btn-lg" routerLink="/demo">
+        Try the demo
+      </a>
+    </div>
+    <img [src]="feature().picture" alt="" width="360" height="480" />
+  </section>
+
+  <ul class="points">
+    @for (point of feature().points; track point.title) {
+      <li class="panel">
+        <h2>{{ point.title }}</h2>
+        <p>{{ point.text }}</p>
+      </li>
+    }
+  </ul>
+</div>
+
+<app-public-footer />

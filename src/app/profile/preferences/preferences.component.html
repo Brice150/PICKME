@@ -1,14 +1,9 @@
-<app-preference
-  #preference
-  [user]="user()"
-  [preference]="currentPreference()"
-  (updateEvent)="updatePreferences()"
-></app-preference>
-<app-paginator
-  (handlePageEvent)="handlePageEvent($event)"
-  [usersNumber]="1"
-  [maxPerPage]="1"
-  [loading]="false"
-  [maxPages]="8"
->
-</app-paginator>
+<div class="list">
+  @for (preference of preferences; track preference.name) {
+    <app-preference
+      [user]="user()"
+      [preference]="preference"
+      (updateEvent)="updatePreferences()"
+    />
+  }
+</div>

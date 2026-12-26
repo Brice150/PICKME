@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,42 +8,35 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterModule } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { TabBarComponent, TabBarItem } from '@brice150/socle-ui/tab-bar';
 import { EMPTY, catchError, startWith, switchMap, takeUntil } from 'rxjs';
 import { Notification } from '../core/interfaces/notification';
 import { ConnectService } from '../core/services/connect.service';
 import { NotificationService } from '../core/services/notification.service';
-import {
-  MenuAnimation,
-  NavButtonAnimation,
-  NotificationAnimation,
-  NotificationLogoAnimation,
-} from './nav-animation';
-import { NavButtonsComponent } from './nav-buttons/nav-buttons.component';
+import { ToastService } from '../core/services/toast.service';
 import { NotificationsComponent } from './notifications/notifications.component';
 
 @Component({
   selector: 'app-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, RouterModule, NavButtonsComponent, NotificationsComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    TabBarComponent,
+    NotificationsComponent,
+  ],
   templateUrl: './nav.component.html',
   styleUrl: './nav.component.css',
-  animations: [
-    MenuAnimation,
-    NotificationLogoAnimation,
-    NavButtonAnimation,
-    NotificationAnimation,
-  ],
+  host: { '(document:keydown.escape)': 'closeNotifications()' },
 })
 export class NavComponent implements OnInit {
   readonly connectService = inject(ConnectService);
   private readonly notificationService = inject(NotificationService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly isMenuActive = signal(false);
   readonly isNotificationsActive = signal(false);
   readonly notifications = signal<Notification[]>([]);
   /** Drives the badge, so it is derived from the list instead of being counted by the template. */
@@ -54,6 +46,15 @@ export class NavComponent implements OnInit {
         (notification: Notification) => !notification.seen,
       ).length,
   );
+
+  readonly links = computed<TabBarItem[]>(() => [
+    { label: 'Discover', icon: 'bx-compass', link: '/select' },
+    { label: 'Matches', icon: 'bx-message-rounded-dots', link: '/match' },
+    { label: 'Profile', icon: 'bx-user', link: '/profile' },
+    ...(this.connectService.isAdmin()
+      ? [{ label: 'Admin', icon: 'bx-shield', link: '/admin' }]
+      : []),
+  ]);
 
   ngOnInit(): void {
     this.connectService.connectedUserReady$
@@ -87,19 +88,20 @@ export class NavComponent implements OnInit {
       });
   }
 
-  toggleMenu(): void {
-    this.isMenuActive.update((active: boolean) => !active);
-    if (this.isNotificationsActive()) {
-      this.setAllNotificationsToSeen();
-    }
-    this.isNotificationsActive.set(false);
-  }
-
   toggleNotifications(): void {
     if (this.isNotificationsActive()) {
-      this.setAllNotificationsToSeen();
+      this.closeNotifications();
+    } else {
+      this.isNotificationsActive.set(true);
     }
-    this.isNotificationsActive.update((active: boolean) => !active);
+  }
+
+  closeNotifications(): void {
+    if (!this.isNotificationsActive()) {
+      return;
+    }
+    this.isNotificationsActive.set(false);
+    this.setAllNotificationsToSeen();
   }
 
   setAllNotificationsToSeen(): void {
@@ -113,17 +115,14 @@ export class NavComponent implements OnInit {
   }
 
   goTo(): void {
-    this.toggleMenu();
+    this.closeNotifications();
     this.router.navigate(['match']);
   }
 
   logout(): void {
+    this.isNotificationsActive.set(false);
     this.connectService.logout();
-    this.toggleMenu();
-    this.toastr.success('You are logged out', 'Logged Out', {
-      positionClass: 'toast-bottom-center',
-      toastClass: 'ngx-toastr custom',
-    });
+    this.toast.success('You are logged out', 'Logged Out');
   }
 
   /**

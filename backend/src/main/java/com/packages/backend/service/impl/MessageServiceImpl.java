@@ -1,7 +1,6 @@
 package com.packages.backend.service.impl;
 
 import com.packages.backend.exception.MessageNotFoundException;
-import com.packages.backend.model.Match;
 import com.packages.backend.model.entity.Message;
 import com.packages.backend.model.entity.User;
 import com.packages.backend.repository.MessageRepository;
@@ -34,7 +33,7 @@ public class MessageServiceImpl implements MessageService {
   @Transactional
   public Optional<Message> addMessage(Message message) {
     User connectedUser = userService.getConnectedUser();
-    if (!isSentToAMatch(connectedUser, message)) {
+    if (!userService.isMatch(message.getFkReceiver())) {
       return Optional.empty();
     }
     message.setDate(new Date());
@@ -44,21 +43,14 @@ public class MessageServiceImpl implements MessageService {
     return Optional.of(messageRepository.save(message));
   }
 
-  /**
-   * Tells whether the receiver of a message is a match of the connected user, which forbids
-   * writing to a profile that has not been matched or to oneself.
-   *
-   * @param connectedUser connected user
-   * @param message       message being sent
-   * @return true when the message can be sent
-   */
-  private boolean isSentToAMatch(User connectedUser, Message message) {
-    if (Objects.equals(connectedUser.getId(), message.getFkReceiver())) {
-      return false;
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<List<Message>> getConversation(Long userId) {
+    if (!userService.isMatch(userId)) {
+      return Optional.empty();
     }
-    List<Match> userMatches = userService.getAllUserMatches();
-    return userMatches.stream()
-      .anyMatch(match -> Objects.equals(match.getUser().id(), message.getFkReceiver()));
+    User connectedUser = userService.getConnectedUser();
+    return Optional.of(messageRepository.getUserMessagesByFk(connectedUser.getId(), userId));
   }
 
   @Override

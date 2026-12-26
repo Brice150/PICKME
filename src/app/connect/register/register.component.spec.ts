@@ -1,9 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../core/services/toast.service';
 import { of, throwError } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../../testing/spy';
 import { Gender } from '../../core/enums/gender';
@@ -13,12 +12,12 @@ import { ConnectService } from '../../core/services/connect.service';
 import { RegisterComponent } from './register.component';
 
 describe('RegisterComponent', () => {
-  const birthDate = new Date(1995, 5, 15);
+  const birthDate = '1995-06-15';
   let fixture: ComponentFixture<RegisterComponent>;
   let component: RegisterComponent;
   let connectService: SpyObj<ConnectService>;
   let router: SpyObj<Router>;
-  let toastr: SpyObj<ToastrService>;
+  let toast: SpyObj<ToastService>;
 
   /** Fills the three steps of the form with a valid registration. */
   function fillForm(): void {
@@ -55,14 +54,13 @@ describe('RegisterComponent', () => {
       register: vi.fn(),
     } as unknown as SpyObj<ConnectService>;
     router = createSpyObj<Router>(['navigate']);
-    toastr = createSpyObj<ToastrService>(['success', 'error']);
+    toast = createSpyObj<ToastService>(['success', 'error', 'celebrate']);
     await TestBed.configureTestingModule({
       imports: [RegisterComponent],
       providers: [
-        provideNoopAnimations(),
         { provide: ConnectService, useValue: connectService },
         { provide: Router, useValue: router },
-        { provide: ToastrService, useValue: toastr },
+        { provide: ToastService, useValue: toast },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(RegisterComponent);
@@ -71,11 +69,13 @@ describe('RegisterComponent', () => {
   });
 
   it('only accepts users who are at least eighteen', () => {
-    const eighteenYearsAgo = new Date();
+    const control = component.firstFormGroup.get('birthDate')!;
 
-    expect(component.minDate.getFullYear()).toBe(
-      eighteenYearsAgo.getFullYear() - 18,
-    );
+    control.setValue(component.maxBirthDate);
+    expect(control.valid).toBe(true);
+
+    control.setValue(`${new Date().getFullYear() - 10}-01-01`);
+    expect(control.hasError('underage')).toBe(true);
   });
 
   it('locates the user from their ip address', () => {
@@ -135,9 +135,9 @@ describe('RegisterComponent', () => {
 
     expect(connectService.register).toHaveBeenCalled();
     expect(connectService.registeredUser()?.email).toBe('alice@pickme.com');
-    expect(router.navigate).toHaveBeenCalledWith(['/demo']);
+    expect(router.navigate).toHaveBeenCalledWith(['/tour']);
     expect(component.loading()).toBe(false);
-    expect(toastr.success.mock.lastCall![1]).toBe('Registration Successful');
+    expect(toast.celebrate.mock.lastCall![1]).toBe('Registration Successful');
   });
 
   it('keeps the user on the form when the registration is refused', () => {
@@ -153,6 +153,39 @@ describe('RegisterComponent', () => {
 
     expect(router.navigate).not.toHaveBeenCalled();
     expect(component.loading()).toBe(false);
-    expect(toastr.error.mock.lastCall![1]).toBe('Error');
+    expect(toast.error.mock.lastCall![1]).toBe('Error');
+  });
+
+  it('only moves to the next step once the current one is filled in', () => {
+    component.submit();
+    expect(component.step()).toBe(0);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Nickname is required');
+
+    fillForm();
+    component.submit();
+    component.submit();
+    component.next();
+    expect(component.step()).toBe(2);
+    expect(connectService.register).not.toHaveBeenCalled();
+
+    component.previous();
+    expect(component.step()).toBe(1);
+  });
+
+  it('registers from the last step', () => {
+    fillForm();
+    connectService.register.mockReturnValue(of('OK'));
+    component.step.set(2);
+
+    component.submit();
+
+    expect(connectService.register).toHaveBeenCalled();
+  });
+
+  it('takes the gender picked on the second step', () => {
+    component.choose('gender', Gender.OTHER);
+
+    expect(component.secondFormGroup.value.gender).toBe(Gender.OTHER);
   });
 });

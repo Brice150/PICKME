@@ -42,7 +42,7 @@ describe('SelectService', () => {
 
   it('reads the album of a candidate on demand', () => {
     const pictures: Picture[] = [
-      { id: 1, content: 'content', isMainPicture: true },
+      { id: 1, url: '/picture/file/a.jpg', isMainPicture: true },
     ];
     let received: Picture[] | undefined;
 

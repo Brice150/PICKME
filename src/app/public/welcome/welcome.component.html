@@ -1,0 +1,79 @@
+<app-public-header />
+
+<section class="hero">
+  <div>
+    <h1>
+      Meet people who <span class="brand-text">share your way of life</span>
+    </h1>
+    <p>
+      Swipe through profiles picked for you, match, and start a conversation
+      that goes further than a hello.
+    </p>
+    <div class="cta">
+      @if (accountsEnabled) {
+        <a
+          class="ui-btn btn-brand ui-btn-lg"
+          routerLink="/connect"
+          [queryParams]="{ mode: 'register' }"
+        >
+          Create my account
+        </a>
+        <a class="ui-btn ui-btn-lg" routerLink="/demo">Try the demo</a>
+      } @else {
+        <a class="ui-btn btn-brand ui-btn-lg" routerLink="/demo">
+          Try the demo
+        </a>
+        <a class="ui-btn ui-btn-lg" routerLink="/" fragment="run">
+          Run it locally
+        </a>
+      }
+    </div>
+  </div>
+  <div class="collage" aria-hidden="true">
+    <img [src]="imagePath + 'woman-select-demo/Picture1.webp'" alt="" />
+    <img [src]="imagePath + 'man-select-demo/Picture2.webp'" alt="" />
+    <img [src]="imagePath + 'woman-select-demo/Picture3.webp'" alt="" />
+  </div>
+</section>
+
+<section class="page">
+  <h2>Everything to go from a like to a date</h2>
+  <ul class="grid four">
+    @for (feature of features; track feature.slug) {
+      <li>
+        <a class="panel" [routerLink]="['/features', feature.slug]">
+          <i [class]="feature.icon" aria-hidden="true"></i>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.summary }}</p>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="page">
+  <h2>How it works</h2>
+  <ol class="grid three">
+    @for (step of steps; track step.title) {
+      <li class="panel">
+        <span class="number">{{ $index + 1 }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+@if (!accountsEnabled) {
+  <section class="page page-narrow" id="run">
+    <h2>Run it on your machine</h2>
+    <p class="centered">
+      This online version is a showcase: accounts are closed. The whole
+      application, Angular front end and Java API, runs locally with Java 21,
+      Node 22 and Docker.
+    </p>
+    <pre class="panel"><code>{{ commands }}</code></pre>
+  </section>
+}
+
+<app-public-footer />

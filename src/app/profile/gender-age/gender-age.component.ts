@@ -12,9 +12,8 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSliderModule } from '@angular/material/slider';
+import { SegmentedComponent } from '@brice150/socle-ui/segmented';
+import { SliderComponent } from '@brice150/socle-ui/slider';
 import { Gender } from '../../core/enums/gender';
 import { User } from '../../core/interfaces/user';
 import { ConnectService } from '../../core/services/connect.service';
@@ -22,12 +21,7 @@ import { ConnectService } from '../../core/services/connect.service';
 @Component({
   selector: 'app-gender-age',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    MatSliderModule,
-    MatFormFieldModule,
-    MatSelectModule,
-  ],
+  imports: [ReactiveFormsModule, SegmentedComponent, SliderComponent],
   templateUrl: './gender-age.component.html',
   styleUrl: './gender-age.component.css',
 })
@@ -37,7 +31,10 @@ export class GenderAgeComponent implements OnInit {
 
   readonly user = input.required<User>();
   genderAgeForm!: FormGroup;
-  genders: string[] = Object.values(Gender);
+  readonly genders = Object.values(Gender).map((gender) => ({
+    value: gender,
+    label: gender,
+  }));
   readonly updateEvent = output<string>();
 
   ngOnInit(): void {
@@ -85,5 +82,10 @@ export class GenderAgeComponent implements OnInit {
       });
       this.genderAgeForm.markAsPristine();
     }
+  }
+
+  choose(name: 'gender' | 'genderSearch', value: string): void {
+    this.genderAgeForm.get(name)?.setValue(value);
+    this.genderAgeForm.markAsDirty();
   }
 }

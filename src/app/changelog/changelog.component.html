@@ -1,0 +1,43 @@
+<article class="page page-narrow">
+  <header class="page-head">
+    <div>
+      <span class="ui-eyebrow">Release notes</span>
+      <h1>What's <span class="brand-text">new</span></h1>
+      <p>You are using version {{ version }}.</p>
+    </div>
+    <a
+      class="ui-btn"
+      [routerLink]="connectService.connectedUser() ? '/select' : '/'"
+    >
+      <i class="bx bx-arrow-back" aria-hidden="true"></i>
+      {{ connectService.connectedUser() ? 'Back to the app' : 'Back to home' }}
+    </a>
+  </header>
+
+  @for (release of releases; track release.version) {
+    <section class="panel">
+      <header>
+        <h2>Version {{ release.version }}</h2>
+        @if (release.version === version) {
+          <span class="badge">Current</span>
+        }
+        <time [attr.datetime]="release.date">{{
+          release.date | date: 'd MMMM y'
+        }}</time>
+      </header>
+      @if (release.summary) {
+        <p>{{ release.summary }}</p>
+      }
+      <ul>
+        @for (change of release.changes; track change.text) {
+          <li>
+            <span class="type {{ change.type }}">{{
+              labels[change.type]
+            }}</span>
+            <span>{{ change.text }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</article>

@@ -1,47 +1,47 @@
-import { NgClass } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   output,
 } from '@angular/core';
-import { environment } from '../../../environments/environment';
 import { Match } from '../../core/interfaces/match';
-import { DescriptionPipe } from '../../shared/pipes/description.pipe';
+import { pictureUrl } from '../../core/utils/picture-url';
+import { CustomDatePipe } from '../../shared/pipes/custom-date.pipe';
 
 @Component({
   selector: 'app-match-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, DescriptionPipe],
+  imports: [CustomDatePipe],
   templateUrl: './match-card.component.html',
   styleUrl: './match-card.component.css',
 })
 export class MatchCardComponent {
-  imagePath: string = environment.imagePath;
   readonly match = input.required<Match>();
-  readonly preview = input<string>();
-  readonly messageMode = input<boolean>(false);
+  /** A row of the conversations, or the round of a match nobody has written to. */
+  readonly variant = input<'row' | 'bubble'>('row');
+  readonly selected = input(false);
   readonly clickEvent = output<void>();
+
+  readonly picture = computed(() =>
+    pictureUrl(this.match().user.pictures?.[0], true),
+  );
+
+  readonly preview = computed(() => {
+    const message = this.match().lastMessage;
+    if (!message) {
+      return undefined;
+    }
+    return message.content || 'Message deleted';
+  });
+
+  /** The other side wrote last: it is the turn of the connected user to answer. */
+  readonly awaitsAnswer = computed(() => {
+    const message = this.match().lastMessage;
+    return !!message?.content && message.sender === this.match().user.nickname;
+  });
 
   click(): void {
     this.clickEvent.emit();
-  }
-
-  isLastMessageFromMatch(): boolean {
-    const match = this.match();
-    if (!match.messages || match.messages.length === 0) {
-      return false;
-    }
-    const messagesWithContent = match.messages.filter(
-      (message) => message.content,
-    );
-    if (messagesWithContent.length === 0) {
-      return false;
-    }
-    return (
-      !this.messageMode() &&
-      messagesWithContent[messagesWithContent.length - 1].sender ===
-        match.user.nickname
-    );
   }
 }

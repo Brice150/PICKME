@@ -1,6 +1,7 @@
 package com.packages.backend.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
@@ -12,8 +13,9 @@ public class Picture implements Serializable {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(nullable = false, updatable = false)
   private Long id;
-  @Column(columnDefinition = "VARCHAR", length = -1)
-  private String content;
+  // Name of the file holding the picture, never exposed as such: the client reads the addresses.
+  @JsonIgnore
+  private String fileName;
   private Boolean isMainPicture;
   @ManyToOne(optional = false)
   @JsonBackReference(value = "pictures")
@@ -22,8 +24,8 @@ public class Picture implements Serializable {
   public Picture() {
   }
 
-  public Picture(String content, Boolean isMainPicture, User fkUser) {
-    this.content = content;
+  public Picture(String fileName, Boolean isMainPicture, User fkUser) {
+    this.fileName = fileName;
     this.isMainPicture = isMainPicture;
     this.fkUser = fkUser;
   }
@@ -36,12 +38,28 @@ public class Picture implements Serializable {
     this.id = id;
   }
 
-  public String getContent() {
-    return content;
+  public String getFileName() {
+    return fileName;
   }
 
-  public void setContent(String content) {
-    this.content = content;
+  public void setFileName(String fileName) {
+    this.fileName = fileName;
+  }
+
+  /**
+   * Address of the picture, relative to the root of the API.
+   */
+  @Transient
+  public String getUrl() {
+    return fileName == null ? null : "/picture/file/" + fileName + ".jpg";
+  }
+
+  /**
+   * Address of the small version of the picture, used by the lists.
+   */
+  @Transient
+  public String getThumbnailUrl() {
+    return fileName == null ? null : "/picture/file/" + fileName + "_thumb.jpg";
   }
 
   public Boolean getIsMainPicture() {

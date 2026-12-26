@@ -1,94 +1,18 @@
-form {
-  margin: auto;
-  width: 100%;
+:host {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
-  animation: none;
+  gap: var(--space-4);
 }
 
-.button-container {
+ui-slider {
+  display: block;
+}
+
+.nav {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  gap: var(--space-2);
 }
 
-form .button-container button {
-  border: none;
-  background-color: var(--glass-background);
-  cursor: pointer;
-  text-decoration: none;
-  color: var(--primary);
-  padding: 15px 30px;
-  margin: 10px;
-  text-transform: uppercase;
-  font-weight: 600;
-  letter-spacing: 1px;
-  overflow: hidden;
-  border-radius: 10px;
-  transition: 0.5s ease;
-  backdrop-filter: blur(2px);
-  font-size: 14px;
-  font-family: Roboto, sans-serif;
-}
-
-form .button-container button::before {
-  content: '';
-  position: absolute;
-  background-color: var(--liked);
-  height: 0%;
-  top: 0;
-  left: 0;
-  width: 100%;
-  transition: 0.5s ease;
-  z-index: -1;
-}
-
-form .button-container button:hover::before {
-  height: 100%;
-  border-radius: 10px;
-}
-
-form .button-container button:hover {
-  color: var(--secondary);
-}
-
-::ng-deep mat-stepper .mat-vertical-content {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-}
-
-mat-form-field {
-  width: 100%;
-}
-
-form .slide-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  width: 100%;
-}
-
-form .slide-container span {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--primary);
-  margin-bottom: -10px;
-  margin-top: 5px;
-}
-
-::ng-deep form .slide-container .mat-mdc-slider {
-  width: 100%;
-}
-
-::ng-deep .mat-mdc-select {
-  color: var(--primary) !important;
-}
-
-::ng-deep .mat-mdc-select-arrow {
-  color: var(--primary) !important;
+.next {
+  flex: 1;
 }

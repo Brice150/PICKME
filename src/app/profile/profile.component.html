@@ -1,88 +1,60 @@
-<div class="container">
-  <mat-accordion>
-    <mat-expansion-panel expanded="true">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <i class="bx bx-image"></i>
-          <span>Pictures</span>
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <app-pictures
-        [user]="user()"
-        (refreshEvent)="refreshUser($event)"
-      ></app-pictures>
-    </mat-expansion-panel>
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <i class="bx bx-info-circle"></i>
-          <span>Main Infos</span>
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <app-main-infos
-        [user]="user()!"
-        (updateEvent)="updateUser($event)"
-      ></app-main-infos>
-    </mat-expansion-panel>
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <i class="bx bx-male-female"></i>
-          <span>Gender and Age</span>
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <app-gender-age
-        [user]="user()!"
-        (updateEvent)="updateUser($event)"
-      ></app-gender-age>
-    </mat-expansion-panel>
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <i class="bx bx-image"></i>
-          <span>Description</span>
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <app-description
-        [user]="user()!"
-        (updateEvent)="updateUser($event)"
-      ></app-description>
-    </mat-expansion-panel>
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <i class="bx bx-heart"></i>
-          <span>Preferences</span>
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <app-preferences
-        [user]="user()!"
-        (updateEvent)="updateUser($event)"
-      ></app-preferences>
-    </mat-expansion-panel>
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <i class="bx bx-lock"></i>
-          <span>Password</span>
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <app-password
-        [user]="user()!"
-        (updateEvent)="updateUser($event)"
-      ></app-password>
-    </mat-expansion-panel>
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <i class="bx bxs-trash-alt"></i>
-          <span>Delete Account</span>
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <app-delete-account
-        [user]="user()"
-        (deleteEvent)="deleteAccount()"
-      ></app-delete-account>
-    </mat-expansion-panel>
-  </mat-accordion>
-</div>
+@if (user(); as user) {
+  <div class="page page-narrow">
+    <header class="hero panel">
+      <img [src]="avatar()" alt="" />
+      <div class="who">
+        <h1>
+          {{ user.nickname }}, <span>{{ user.birthDate | age }}</span>
+        </h1>
+        <p>{{ user.job }}</p>
+        <div class="completion">
+          <progress max="100" [value]="completion()">
+            {{ completion() }}%
+          </progress>
+          <span>Profile {{ completion() }}% complete</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2><i class="bx bx-images" aria-hidden="true"></i> Pictures</h2>
+      <app-pictures [user]="user" (refreshEvent)="refreshUser($event)" />
+    </section>
+
+    <section class="panel">
+      <h2><i class="bx bx-id-card" aria-hidden="true"></i> Main Infos</h2>
+      <app-main-infos [user]="user" (updateEvent)="updateUser($event)" />
+    </section>
+
+    <section class="panel">
+      <h2><i class="bx bx-edit" aria-hidden="true"></i> Description</h2>
+      <app-description [user]="user" (updateEvent)="updateUser($event)" />
+    </section>
+
+    <section class="panel">
+      <h2>
+        <i class="bx bx-target-lock" aria-hidden="true"></i> Gender and Age
+      </h2>
+      <app-gender-age [user]="user" (updateEvent)="updateUser($event)" />
+    </section>
+
+    <section class="panel">
+      <h2><i class="bx bx-heart" aria-hidden="true"></i> Lifestyle</h2>
+      <app-preferences [user]="user" (updateEvent)="updateUser($event)" />
+    </section>
+
+    <section class="panel">
+      <h2><i class="bx bx-lock-alt" aria-hidden="true"></i> Password</h2>
+      <app-password [user]="user" (updateEvent)="updateUser($event)" />
+    </section>
+
+    <section class="panel danger">
+      <h2><i class="bx bx-trash" aria-hidden="true"></i> Delete Account</h2>
+      <app-delete-account [user]="user" (deleteEvent)="deleteAccount()" />
+    </section>
+
+    <p class="foot">
+      <a routerLink="/changelog">What's new · version {{ version }}</a>
+    </p>
+  </div>
+}

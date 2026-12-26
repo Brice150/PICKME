@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +29,32 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
       " ORDER BY m.date ASC"
   )
   List<Message> getUserMessagesByFk(@Param("connectedId") Long connectedId, @Param("userId") Long userId);
+
+  /**
+   * Finds, for each conversation of a user, its latest message still holding a content and its
+   * latest deleted one: at most two identifiers per direction, however long the conversation is.
+   */
+  @Query(
+    "SELECT MAX(m.id) FROM Message m" +
+      " WHERE (m.fkSender = :connectedId OR m.fkReceiver = :connectedId)" +
+      " AND m.content IS NOT NULL" +
+      " GROUP BY m.fkSender, m.fkReceiver"
+  )
+  List<Long> getLatestReadableMessageIds(@Param("connectedId") Long connectedId);
+
+  @Query(
+    "SELECT MAX(m.id) FROM Message m" +
+      " WHERE (m.fkSender = :connectedId OR m.fkReceiver = :connectedId)" +
+      " AND m.content IS NULL" +
+      " GROUP BY m.fkSender, m.fkReceiver"
+  )
+  List<Long> getLatestDeletedMessageIds(@Param("connectedId") Long connectedId);
+
+  default List<Message> getLatestMessagesByUser(Long connectedId) {
+    List<Long> ids = new ArrayList<>(getLatestReadableMessageIds(connectedId));
+    ids.addAll(getLatestDeletedMessageIds(connectedId));
+    return findAllById(ids);
+  }
 
   @Transactional
   @Modifying

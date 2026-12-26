@@ -1,118 +1,41 @@
-.container {
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  aspect-ratio: 3 / 4;
+}
+
+.slot {
   display: flex;
-  justify-content: center;
   align-items: center;
-  flex-direction: column;
-}
-
-.container .picture-container {
-  display: flex;
   justify-content: center;
-  align-items: center;
   width: 100%;
-  max-width: 450px;
-  border-radius: 10px;
-  margin-top: 10px;
-}
-
-swiper-container {
-  width: 100%;
-  max-width: 380px;
-  height: 380px;
-  border-radius: 20px;
-}
-
-swiper-slide {
-  cursor: grab;
-  width: 100%;
-  border-radius: 20px;
-}
-
-.button-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 20px;
-}
-
-.container .button-container label {
-  border: none;
-  background-color: var(--glass-background);
-  cursor: pointer;
-  text-decoration: none;
-  color: var(--primary);
-  padding: 15px 30px;
-  margin: 10px;
-  text-transform: uppercase;
-  font-weight: 600;
-  letter-spacing: 1px;
-  overflow: hidden;
-  border-radius: 10px;
-  transition: 0.5s ease;
-  backdrop-filter: blur(2px);
-  font-size: 14px;
-  font-family: Roboto, sans-serif;
-}
-
-.container .button-container label.disabled {
-  cursor: default;
-  color: var(--disabled);
-}
-
-.container .button-container label:not(.disabled):before {
-  content: '';
-  position: absolute;
-  background-color: var(--primary);
-  height: 0%;
-  top: 0;
-  left: 0;
-  width: 100%;
-  transition: 0.5s ease;
-  z-index: -1;
-}
-
-.container .button-container label:not(.disabled):hover::before {
   height: 100%;
-  border-radius: 10px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-card-compact);
+  background: none;
+  color: var(--primary);
+  font-size: 32px;
+  cursor: pointer;
 }
 
-.container .button-container label:not(.disabled):hover {
-  color: var(--secondary);
+.slot:hover:not(:disabled) {
+  border-color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 7%, transparent);
 }
 
-.container .button-container input {
-  display: none;
+.slot:disabled {
+  opacity: 0.5;
 }
 
-img {
-  background-color: var(--secondary);
-  width: 100%;
-  max-width: 380px;
-  height: 380px;
-  object-fit: cover;
-  border-radius: 10px;
-}
-
-@media screen and (max-width: 440px) {
-  swiper-container {
-    max-width: 330px;
-    height: 330px;
-  }
-
-  img {
-    max-width: 330px;
-    height: 330px;
-  }
-}
-
-@media screen and (max-width: 380px) {
-  swiper-container {
-    max-width: 280px;
-    height: 280px;
-  }
-
-  img {
-    max-width: 280px;
-    height: 280px;
-  }
+.hint {
+  margin: var(--space-3) 0 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-meta);
 }

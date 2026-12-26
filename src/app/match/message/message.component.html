@@ -1,21 +1,21 @@
-<div
-  class="container"
-  [ngClass]="{
-    left: message().sender === userName(),
-    right: message().sender !== userName(),
-    deleted: !message().content,
-  }"
-  [title]="
-    message().sender !== userName() && message().content ? 'Update Message' : ''
-  "
->
-  <span class="date">{{ message().date | customDate }}</span>
-  @if (message().content) {
-    <span class="content">
-      {{ message().content }}
-    </span>
-  }
-  @if (!message().content) {
-    <span class="content"> Message deleted </span>
+@if (showDay()) {
+  <p class="day">{{ message().date | date: 'EEEE d MMMM' }}</p>
+}
+<div class="line" [class.mine]="mine()">
+  @if (editable()) {
+    <button
+      type="button"
+      class="bubble"
+      title="Update Message"
+      (click)="edit()"
+    >
+      <span class="content">{{ message().content }}</span>
+      <time>{{ message().date | date: 'HH:mm' }}</time>
+    </button>
+  } @else {
+    <div class="bubble" [class.deleted]="!message().content">
+      <span class="content">{{ message().content || 'Message deleted' }}</span>
+      <time>{{ message().date | date: 'HH:mm' }}</time>
+    </div>
   }
 </div>

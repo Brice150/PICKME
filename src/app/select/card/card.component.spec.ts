@@ -1,156 +1,219 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../../testing/spy';
 import { Picture } from '../../core/interfaces/picture';
 import { User } from '../../core/interfaces/user';
 import { SelectService } from '../../core/services/select.service';
 import { userFixture } from '../../core/testing/user.fixture';
-import { MoreInfoComponent } from '../../shared/components/more-info/more-info.component';
-import { CardComponent } from './card.component';
+import { CardComponent, SWIPE_DISTANCE } from './card.component';
 
 describe('CardComponent', () => {
   const pictures: Picture[] = [
-    { id: 1, content: 'base64', isMainPicture: true },
+    { id: 1, url: '/picture/file/a.jpg', isMainPicture: true },
+    { id: 2, url: '/picture/file/b.jpg', isMainPicture: false },
   ];
   let fixture: ComponentFixture<CardComponent>;
   let component: CardComponent;
-  let dialog: SpyObj<MatDialog>;
   let selectService: SpyObj<SelectService>;
-  let router: SpyObj<Router>;
   let likes: number;
   let dislikes: number;
+  let infos: number;
 
   beforeEach(async () => {
-    dialog = createSpyObj<MatDialog>(['open']);
     selectService = createSpyObj<SelectService>(['getUserPictures']);
-    router = createSpyObj<Router>(['navigate']);
+    selectService.getUserPictures.mockReturnValue(of(pictures));
     await TestBed.configureTestingModule({
       imports: [CardComponent],
-      providers: [
-        provideNoopAnimations(),
-        { provide: SelectService, useValue: selectService },
-        { provide: Router, useValue: router },
-      ],
-    })
-      // The component imports MatDialogModule, whose own MatDialog would otherwise take
-      // precedence over the one declared on the testing module.
-      .overrideComponent(CardComponent, {
-        add: { providers: [{ provide: MatDialog, useValue: dialog }] },
-      })
-      .compileComponents();
+      providers: [{ provide: SelectService, useValue: selectService }],
+    }).compileComponents();
     fixture = TestBed.createComponent(CardComponent);
     component = fixture.componentInstance;
     likes = 0;
     dislikes = 0;
+    infos = 0;
     component.likeEvent.subscribe(() => likes++);
     component.dislikeEvent.subscribe(() => dislikes++);
+    component.infoEvent.subscribe(() => infos++);
   });
 
-  /** Renders the card of a candidate. */
-  function render(user: User): void {
+  /** Renders the card of a candidate, on top of the deck unless told otherwise. */
+  function render(user: User, active = true): void {
     fixture.componentRef.setInput('user', user);
-    fixture.componentRef.setInput('display', true);
+    fixture.componentRef.setInput('active', active);
     fixture.detectChanges();
   }
 
-  /** Makes the profile sheet close with the given answer. */
-  function answerMoreInfo(answer: string | undefined): void {
-    dialog.open.mockReturnValue({
-      afterClosed: () => of(answer),
-    } as MatDialogRef<MoreInfoComponent>);
+  function pointer(type: string, clientX: number, target?: Element): void {
+    const event = new MouseEvent(type, { clientX, bubbles: true });
+    (target ?? fixture.nativeElement).dispatchEvent(event);
+    fixture.detectChanges();
+  }
+
+  function swipe(distance: number): void {
+    pointer('pointerdown', 200);
+    pointer('pointermove', 200 + distance);
+    pointer('pointerup', 200 + distance);
+  }
+
+  function key(name: string): void {
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: name, bubbles: true }),
+    );
   }
 
   it('displays the identity of the candidate', () => {
-    render(userFixture({ nickname: 'Alice', job: 'Architecte' }));
+    render(
+      userFixture({ nickname: 'Alice', job: 'Architect', gold: true }),
+      false,
+    );
 
-    expect(fixture.nativeElement.textContent).toContain('Alice');
-    expect(fixture.nativeElement.textContent).toContain('Architecte');
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Alice');
+    expect(text).toContain('Architect');
+    expect(text).toContain('Likes you');
   });
 
-  it('loads the album before opening the profile sheet', () => {
+  it('reads the album of the card on top, once', () => {
     const user = userFixture({ id: 2 });
     render(user);
-    selectService.getUserPictures.mockReturnValue(of(pictures));
-    answerMoreInfo(undefined);
 
-    component.moreInfo();
-
-    expect(selectService.getUserPictures).toHaveBeenCalledWith(2);
-    expect(user.pictures).toEqual(pictures);
+    expect(selectService.getUserPictures).toHaveBeenCalledTimes(1);
     expect(user.picturesLoaded).toBe(true);
-    expect(dialog.open).toHaveBeenCalled();
+    expect(component.photos()).toHaveLength(2);
   });
 
-  it('does not load the album twice', () => {
-    render(userFixture({ id: 2, picturesLoaded: true, pictures }));
-    answerMoreInfo(undefined);
-
-    component.moreInfo();
+  it('leaves the album of the card underneath for later', () => {
+    render(userFixture({ id: 2 }), false);
 
     expect(selectService.getUserPictures).not.toHaveBeenCalled();
-    expect(dialog.open).toHaveBeenCalled();
   });
 
-  it('still opens the profile sheet when the album cannot be loaded', () => {
-    render(userFixture({ id: 2 }));
+  it('does not read an album it already holds', () => {
+    render(userFixture({ id: 2, picturesLoaded: true, pictures }));
+
+    expect(selectService.getUserPictures).not.toHaveBeenCalled();
+  });
+
+  it('keeps the main picture when the album cannot be read', () => {
     selectService.getUserPictures.mockReturnValue(
       throwError(() => new Error('offline')),
     );
-    answerMoreInfo(undefined);
 
-    component.moreInfo();
+    render(userFixture({ id: 2, pictures: [pictures[0]] }));
 
-    expect(dialog.open).toHaveBeenCalled();
+    expect(component.photos()).toHaveLength(1);
   });
 
-  it('forwards a like decided from the profile sheet', () => {
-    render(userFixture({ id: 2, picturesLoaded: true }));
-    answerMoreInfo('like');
+  it('likes on a swipe to the right', () => {
+    render(userFixture());
 
-    component.moreInfo();
+    swipe(SWIPE_DISTANCE);
+
+    expect(likes).toBe(1);
+    expect(component.transform()).toContain('translateX(120%)');
+  });
+
+  it('passes on a swipe to the left', () => {
+    render(userFixture());
+
+    swipe(-SWIPE_DISTANCE);
+
+    expect(dislikes).toBe(1);
+    expect(component.stamp()).toBe('dislike');
+  });
+
+  it('announces the decision a drag is heading to', () => {
+    render(userFixture());
+
+    pointer('pointerdown', 200);
+    pointer('pointermove', 220);
+    expect(component.stamp()).toBeUndefined();
+
+    pointer('pointermove', 200 + SWIPE_DISTANCE);
+    expect(component.stamp()).toBe('like');
+
+    pointer('pointermove', 200 - SWIPE_DISTANCE);
+    expect(component.stamp()).toBe('dislike');
+  });
+
+  it('puts the card back after a drag too short to decide', () => {
+    render(userFixture());
+
+    swipe(30);
+
+    expect(likes).toBe(0);
+    expect(component.transform()).toBeNull();
+  });
+
+  it('forgets a cancelled drag', () => {
+    render(userFixture());
+
+    pointer('pointerdown', 200);
+    pointer('pointermove', 400);
+    pointer('pointercancel', 400);
+
+    expect(component.transform()).toBeNull();
+    expect(likes).toBe(0);
+  });
+
+  it('does not drag from a button, nor a card underneath', () => {
+    render(userFixture());
+    const button = fixture.nativeElement.querySelector('button');
+
+    pointer('pointerdown', 200, button);
+    pointer('pointermove', 400);
+    expect(component.offset()).toBe(0);
+
+    fixture.componentRef.setInput('active', false);
+    fixture.detectChanges();
+    swipe(SWIPE_DISTANCE);
+    expect(likes).toBe(0);
+  });
+
+  it('decides with the arrow keys', () => {
+    render(userFixture());
+
+    key('a');
+    key('ArrowRight');
+    // The first decision is still on its way.
+    key('ArrowLeft');
 
     expect(likes).toBe(1);
     expect(dislikes).toBe(0);
   });
 
-  it('forwards a dislike decided from the profile sheet', () => {
-    render(userFixture({ id: 2, picturesLoaded: true }));
-    answerMoreInfo('dislike');
+  it('leaves the arrows to whatever else holds the focus', () => {
+    render(userFixture());
 
-    component.moreInfo();
+    fixture.nativeElement
+      .querySelector('button')
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
+      );
 
-    expect(dislikes).toBe(1);
-    expect(likes).toBe(0);
-  });
-
-  it('decides nothing when the profile sheet is simply closed', () => {
-    render(userFixture({ id: 2, picturesLoaded: true }));
-    answerMoreInfo(undefined);
-
-    component.moreInfo();
-
-    expect(likes).toBe(0);
     expect(dislikes).toBe(0);
   });
 
-  it('emits a like and a dislike from its own buttons', () => {
+  it('brings the card back when the decision failed', () => {
     render(userFixture());
-
-    component.like();
     component.dislike();
+    fixture.componentRef.setInput('busy', true);
+    fixture.detectChanges();
+    expect(component.leaving()).toBe('dislike');
 
+    fixture.componentRef.setInput('busy', false);
+    fixture.detectChanges();
+
+    expect(component.leaving()).toBeUndefined();
+    component.like();
     expect(likes).toBe(1);
-    expect(dislikes).toBe(1);
   });
 
-  it('opens the conversation of a fresh match', () => {
+  it('asks for the profile sheet', () => {
     render(userFixture());
 
-    component.viewMatch();
+    component.moreInfo();
 
-    expect(router.navigate).toHaveBeenCalledWith(['match']);
+    expect(infos).toBe(1);
   });
 });

@@ -1,0 +1,30 @@
+<img
+  [src]="current()"
+  [alt]="'Photo ' + (index() + 1) + ' of ' + name()"
+  draggable="false"
+/>
+@if (photos().length > 1) {
+  <div class="progress" aria-hidden="true">
+    @for (photo of photos(); track $index) {
+      <span [class.active]="$index === index()"></span>
+    }
+  </div>
+  <button
+    type="button"
+    class="zone previous"
+    aria-label="Previous photo"
+    [disabled]="index() === 0"
+    (click)="previous()"
+  >
+    <i class="bx bx-chevron-left" aria-hidden="true"></i>
+  </button>
+  <button
+    type="button"
+    class="zone next"
+    aria-label="Next photo"
+    [disabled]="index() === photos().length - 1"
+    (click)="next()"
+  >
+    <i class="bx bx-chevron-right" aria-hidden="true"></i>
+  </button>
+}

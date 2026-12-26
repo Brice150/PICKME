@@ -1,10 +1,7 @@
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Smokes } from '../../../core/enums/smokes';
 import { Preference } from '../../../core/interfaces/preference';
 import { User } from '../../../core/interfaces/user';
-import { ConnectService } from '../../../core/services/connect.service';
 import { userFixture } from '../../../core/testing/user.fixture';
 import { PreferenceComponent } from './preference.component';
 
@@ -24,17 +21,6 @@ describe('PreferenceComponent', () => {
     user = userFixture({ preferences: { smokes: Smokes.NO } });
     await TestBed.configureTestingModule({
       imports: [PreferenceComponent],
-      providers: [
-        provideNoopAnimations(),
-        {
-          provide: ConnectService,
-          useValue: {
-            connectedUser: signal(
-              userFixture({ preferences: { smokes: Smokes.NO } }),
-            ),
-          },
-        },
-      ],
     }).compileComponents();
     fixture = TestBed.createComponent(PreferenceComponent);
     component = fixture.componentInstance;
@@ -45,48 +31,43 @@ describe('PreferenceComponent', () => {
     component.updateEvent.subscribe(() => updates++);
   });
 
-  it('opens on the answer already saved', () => {
-    expect(component.preferenceForm.value).toEqual({ smokes: Smokes.NO });
-    expect(component.initialValue).toBe(Smokes.NO);
+  /** Returns the button offering an answer. */
+  function choice(answer: string): HTMLButtonElement {
+    return Array.from<HTMLButtonElement>(
+      fixture.nativeElement.querySelectorAll('button'),
+    ).find((button) => button.textContent?.trim() === answer)!;
+  }
+
+  it('shows the answer already saved as picked', () => {
+    expect(choice(Smokes.NO).getAttribute('aria-pressed')).toBe('true');
+    expect(choice(Smokes.YES).getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('tells which answer is currently selected', () => {
-    expect(component.isSelected(Smokes.NO, 'smokes')).toBe(true);
-    expect(component.isSelected(Smokes.YES, 'smokes')).toBe(false);
-  });
-
-  it('applies the answer the user picks', () => {
-    component.select(Smokes.YES, 'smokes');
+  it('saves the answer as soon as it is picked', () => {
+    choice(Smokes.YES).click();
+    fixture.detectChanges();
 
     expect(user.preferences?.smokes).toBe(Smokes.YES);
-    expect(component.isSelected(Smokes.YES, 'smokes')).toBe(true);
-  });
-
-  it('asks for a save once an answer has been picked', () => {
-    component.select(Smokes.YES, 'smokes');
-    component.preferenceForm.markAsDirty();
-
-    component.updatePreferences();
-
+    expect(choice(Smokes.YES).getAttribute('aria-pressed')).toBe('true');
     expect(updates).toBe(1);
-    expect(component.preferenceForm.pristine).toBe(true);
   });
 
-  it('restores the saved answer when the edition is cancelled', () => {
-    component.select(Smokes.YES, 'smokes');
-    component.preferenceForm.markAsDirty();
+  it('saves nothing when the answer is picked again', () => {
+    component.select(Smokes.NO, 'smokes');
 
-    component.cancel();
-
-    expect(user.preferences?.smokes).toBe(Smokes.NO);
-    expect(component.preferenceForm.value).toEqual({ smokes: Smokes.NO });
-    expect(component.preferenceForm.pristine).toBe(true);
+    expect(updates).toBe(0);
   });
 
   it('handles a profile that never answered that question', () => {
-    fixture.componentRef.setInput('user', userFixture({ preferences: {} }));
+    fixture.componentRef.setInput(
+      'user',
+      userFixture({ preferences: undefined }),
+    );
     fixture.detectChanges();
-
     expect(component.isSelected(Smokes.NO, 'smokes')).toBe(false);
+
+    component.select(Smokes.NO, 'smokes');
+
+    expect(component.user().preferences?.smokes).toBe(Smokes.NO);
   });
 });

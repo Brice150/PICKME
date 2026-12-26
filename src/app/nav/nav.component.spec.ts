@@ -1,8 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { Router, provideRouter } from '@angular/router';
+import { ToastService } from '../core/services/toast.service';
 import { Subject, of, throwError } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../testing/spy';
 import { Notification } from '../core/interfaces/notification';
@@ -17,8 +16,8 @@ describe('NavComponent', () => {
   let component: NavComponent;
   let connectService: SpyObj<ConnectService>;
   let notificationService: SpyObj<NotificationService>;
-  let toastr: SpyObj<ToastrService>;
-  let router: SpyObj<Router>;
+  let toast: SpyObj<ToastService>;
+  let router: Router;
   let connectedUserReady$: Subject<void>;
   let serverEvents$: Subject<void>;
   let loggedOut$: Subject<void>;
@@ -56,25 +55,25 @@ describe('NavComponent', () => {
       getAllUserNotifications: vi.fn(),
       markUserNotificationsAsSeen: vi.fn(),
     } as unknown as SpyObj<NotificationService>;
-    toastr = createSpyObj<ToastrService>(['success']);
-    router = createSpyObj<Router>(['navigate']);
-    Object.defineProperty(router, 'url', {
-      value: '/select',
-      configurable: true,
-    });
+    toast = createSpyObj<ToastService>(['success', 'celebrate']);
     notificationService.markUserNotificationsAsSeen.mockReturnValue(
       of(undefined),
     );
     await TestBed.configureTestingModule({
       imports: [NavComponent],
       providers: [
-        provideNoopAnimations(),
         { provide: ConnectService, useValue: connectService },
         { provide: NotificationService, useValue: notificationService },
-        { provide: ToastrService, useValue: toastr },
-        { provide: Router, useValue: router },
+        { provide: ToastService, useValue: toast },
+        provideRouter([]),
       ],
     }).compileComponents();
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    Object.defineProperty(router, 'url', {
+      value: '/select',
+      configurable: true,
+    });
     fixture = TestBed.createComponent(NavComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -128,14 +127,6 @@ describe('NavComponent', () => {
     expect(component.notifications()[0].seen).toBe(false);
   });
 
-  it('opens and closes the menu', () => {
-    component.toggleMenu();
-    expect(component.isMenuActive()).toBe(true);
-
-    component.toggleMenu();
-    expect(component.isMenuActive()).toBe(false);
-  });
-
   it('marks the notifications as seen when their panel is closed', () => {
     receive([notification(1, false)]);
     component.toggleNotifications();
@@ -157,31 +148,39 @@ describe('NavComponent', () => {
     ).not.toHaveBeenCalled();
   });
 
-  it('closes the notification panel when the menu is toggled', () => {
+  it('closes the notification panel on Escape', () => {
     receive([notification(1, true)]);
     component.toggleNotifications();
 
-    component.toggleMenu();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
     expect(component.isNotificationsActive()).toBe(false);
   });
 
-  it('opens the conversations and closes the menu', () => {
-    component.toggleMenu();
+  it('opens the conversations and closes the panel', () => {
+    component.toggleNotifications();
 
     component.goTo();
 
     expect(router.navigate).toHaveBeenCalledWith(['match']);
-    expect(component.isMenuActive()).toBe(false);
+    expect(component.isNotificationsActive()).toBe(false);
   });
 
-  it('logs the user out and closes the menu', () => {
-    component.toggleMenu();
+  it('logs the user out and closes the panel', () => {
+    component.toggleNotifications();
 
     component.logout();
 
     expect(connectService.logout).toHaveBeenCalled();
-    expect(component.isMenuActive()).toBe(false);
-    expect(toastr.success.mock.lastCall![1]).toBe('Logged Out');
+    expect(component.isNotificationsActive()).toBe(false);
+    expect(toast.success.mock.lastCall![1]).toBe('Logged Out');
+  });
+
+  it('offers the back office to an administrator only', () => {
+    expect(component.links().map((link) => link.label)).toEqual([
+      'Discover',
+      'Matches',
+      'Profile',
+    ]);
   });
 });

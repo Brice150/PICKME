@@ -1,19 +1,35 @@
 <form [formGroup]="descriptionForm" (ngSubmit)="updateDescription()">
-  <mat-form-field color="accent">
-    <mat-label>Description</mat-label>
-    <textarea matInput formControlName="description"></textarea>
-    @if (descriptionForm.get('description')!.hasError('minlength')) {
-      <mat-error>Description is too short</mat-error>
-    } @else if (descriptionForm.get('description')!.hasError('maxlength')) {
-      <mat-error>Description is too long</mat-error>
+  <div class="field" [class.is-invalid]="error()">
+    <label for="profile-description">Description</label>
+    <div class="control">
+      <textarea
+        id="profile-description"
+        formControlName="description"
+        rows="4"
+        maxlength="500"
+        placeholder="A few words about you, what you like, what you are looking for…"
+      ></textarea>
+    </div>
+    @if (error(); as message) {
+      <span class="field-error">{{ message }}</span>
     }
-  </mat-form-field>
-  <div class="button-container">
-    @if (descriptionForm.dirty) {
-      <button type="button" title="Cancel" (click)="cancel()">Cancel</button>
-    }
-    @if (descriptionForm.valid && descriptionForm.dirty) {
-      <button title="Update" type="submit">Update</button>
-    }
+    <span class="field-hint"
+      >{{ descriptionForm.value.description?.length ?? 0 }} / 500</span
+    >
   </div>
+  @if (descriptionForm.dirty) {
+    <div class="form-actions">
+      <button type="button" class="ui-btn" title="Cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        type="submit"
+        class="ui-btn btn-brand"
+        title="Update"
+        [disabled]="descriptionForm.invalid"
+      >
+        Save
+      </button>
+    </div>
+  }
 </form>

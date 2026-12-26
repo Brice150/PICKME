@@ -17,8 +17,13 @@ import { NotificationComponent } from './notification/notification.component';
 export class NotificationsComponent {
   readonly notifications = input<Notification[]>([]);
   readonly goToEvent = output<void>();
+  readonly closeEvent = output<void>();
 
   goTo(): void {
     this.goToEvent.emit();
+  }
+
+  close(): void {
+    this.closeEvent.emit();
   }
 }

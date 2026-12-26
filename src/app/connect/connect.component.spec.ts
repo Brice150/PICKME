@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { provideRouter } from '@angular/router';
+import { ToastService } from '../core/services/toast.service';
 import { of } from 'rxjs';
 import { createSpyObj } from '../../testing/spy';
 import { ConnectService } from '../core/services/connect.service';
@@ -15,18 +14,18 @@ describe('ConnectComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ConnectComponent],
       providers: [
-        provideNoopAnimations(),
         {
           provide: ConnectService,
           useValue: { getGeolocation: () => of({}) },
         },
+        provideRouter([]),
         {
-          provide: Router,
-          useValue: createSpyObj<Router>(['navigate']),
-        },
-        {
-          provide: ToastrService,
-          useValue: createSpyObj<ToastrService>(['success', 'error']),
+          provide: ToastService,
+          useValue: createSpyObj<ToastService>([
+            'success',
+            'error',
+            'celebrate',
+          ]),
         },
       ],
     }).compileComponents();

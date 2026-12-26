@@ -1,0 +1,15 @@
+<header>
+  <a class="brand" routerLink="/" aria-label="PickMe, home">
+    <i class="bx bxs-heart" aria-hidden="true"></i> PickMe
+  </a>
+  <nav aria-label="Public">
+    <a routerLink="/features/discover" [class.active]="false">Features</a>
+    <a routerLink="/demo" routerLinkActive="active">Demo</a>
+    <a routerLink="/changelog" routerLinkActive="active" class="wide">News</a>
+  </nav>
+  @if (accountsEnabled) {
+    <a class="ui-btn btn-brand" routerLink="/connect">Sign in</a>
+  } @else {
+    <a class="ui-btn btn-brand" routerLink="/demo">Try it</a>
+  }
+</header>

@@ -1,24 +1,18 @@
-<div class="container" [ngClass]="{ gold: !notification().seen }" title="Match">
-  <div class="title-container">
-    <div class="title">
-      @if (
-        notification().link === 'match' || notification().link === 'unmatch'
-      ) {
-        <i class="bx bxs-flame"></i>
-      }
-      @if (notification().link === 'delete') {
-        <i class="bx bx-x-circle"></i>
-      }
-      @if (
-        notification().link !== 'match' &&
-        notification().link !== 'unmatch' &&
-        notification().link !== 'delete'
-      ) {
-        <i class="bx bxs-message-square-detail"></i>
-      }
-      <span>{{ notification().link }}</span>
-    </div>
-    <span class="date">{{ notification().date | customDate }}</span>
-  </div>
-  <span class="content">{{ notification().content | description: 60 }}</span>
-</div>
+<button
+  type="button"
+  class="item"
+  [class.unseen]="!notification().seen"
+  (click)="open()"
+>
+  <span class="icon {{ kind().tone }}">
+    <i [class]="kind().icon" aria-hidden="true"></i>
+  </span>
+  <span class="text">
+    <span class="title">{{ kind().title }}</span>
+    <span class="content">{{ notification().content }}</span>
+  </span>
+  <span class="date">{{ notification().date | customDate }}</span>
+  @if (!notification().seen) {
+    <span class="dot"><span class="visually-hidden">Unread</span></span>
+  }
+</button>

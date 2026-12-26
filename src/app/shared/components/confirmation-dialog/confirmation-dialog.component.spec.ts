@@ -1,23 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { createSpyObj, SpyObj } from '../../../../testing/spy';
 import { ConfirmationDialogComponent } from './confirmation-dialog.component';
 
 describe('ConfirmationDialogComponent', () => {
-  let dialogRef: SpyObj<MatDialogRef<ConfirmationDialogComponent>>;
+  let dialogRef: SpyObj<DialogRef<boolean>>;
 
   /** Builds the dialog with the action it has been opened for. */
   async function build(
     data: string | null,
   ): Promise<ComponentFixture<ConfirmationDialogComponent>> {
-    dialogRef = createSpyObj<MatDialogRef<ConfirmationDialogComponent>>([
-      'close',
-    ]);
+    dialogRef = createSpyObj<DialogRef<boolean>>(['close']);
     await TestBed.configureTestingModule({
       imports: [ConfirmationDialogComponent],
       providers: [
-        { provide: MatDialogRef, useValue: dialogRef },
-        { provide: MAT_DIALOG_DATA, useValue: data },
+        { provide: DialogRef, useValue: dialogRef },
+        { provide: DIALOG_DATA, useValue: data },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(ConfirmationDialogComponent);
@@ -29,8 +27,8 @@ describe('ConfirmationDialogComponent', () => {
     const fixture = await build('delete this user');
 
     expect(fixture.componentInstance.action).toBe('delete this user');
-    expect(fixture.nativeElement.querySelector('h1').textContent).toContain(
-      'Are you sure you want to delete this user ?',
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain(
+      'Are you sure you want to delete this user?',
     );
   });
 

@@ -1,147 +1,186 @@
-@if (selectedMatch(); as selectedMatch) {
-  <div class="container">
-    <div class="title">
-      <app-match-card
-        [match]="selectedMatch"
-        [preview]="'View ' + selectedMatch.user.nickname + ' profile'"
-        (clickEvent)="moreInfo()"
-        title="More Info"
-        [messageMode]="true"
-      ></app-match-card>
-      <a title="Back" (click)="back()" (keyup.enter)="back()" tabindex="0">
-        <i class="bx bx-arrow-back"></i>
-      </a>
-    </div>
-    @if (selectedMatch.messages && selectedMatch.messages.length !== 0) {
-      <div class="content" #messagesContainer>
-        @for (message of selectedMatch.messages; track message.id) {
-          <app-message
-            [ngClass]="
-              message.sender === selectedMatch.user.nickname ? 'left' : 'right'
-            "
-            [message]="message"
-            [userName]="selectedMatch.user.nickname"
-            (click)="modifyMessage(message)"
-          ></app-message>
-        }
-      </div>
-    }
-    @if (!selectedMatch.messages || selectedMatch.messages.length === 0) {
-      <div class="content nothing">
-        <span>No message</span>
-      </div>
-    }
-    @if (!isModifying()) {
-      <form
-        [formGroup]="messageForm"
-        (ngSubmit)="sendMessage(messageForm.value)"
-      >
-        <mat-form-field color="accent">
-          <mat-label>Message</mat-label>
-          <textarea matInput formControlName="content"></textarea>
-          <button
-            mat-icon-button
-            matSuffix
-            type="submit"
-            title="Send"
-            [disabled]="
-              !messageForm.valid || !messageForm.get('content')?.value
-            "
-          >
-            <mat-icon>send</mat-icon>
-          </button>
-          @if (messageForm.get('content')!.hasError('required')) {
-            <mat-error>Message is required</mat-error>
-          } @else if (messageForm.get('content')!.hasError('minlength')) {
-            <mat-error>Message is too short</mat-error>
-          } @else if (messageForm.get('content')!.hasError('maxlength')) {
-            <mat-error>Message is too long</mat-error>
-          }
-        </mat-form-field>
-      </form>
-    }
-    @if (isModifying()) {
-      <form
-        [formGroup]="messageForm"
-        (ngSubmit)="updateMessage(messageForm.value)"
-      >
-        <mat-form-field color="accent">
-          <mat-label>Update or Delete Message</mat-label>
-          <textarea
-            matInput
-            formControlName="content"
-            ngModel="{{ updatedMessage()?.content }}"
-          ></textarea>
-          <button
-            mat-icon-button
-            matSuffix
-            type="submit"
-            title="Update"
-            [disabled]="!messageForm.valid || !messageForm.dirty"
-          >
-            <mat-icon>send</mat-icon>
-          </button>
-          <button
-            mat-icon-button
-            matSuffix
-            type="button"
-            title="Cancel"
-            (click)="unModifyMessage()"
-          >
-            <mat-icon>undo</mat-icon>
-          </button>
-          <button
-            mat-icon-button
-            matSuffix
-            type="button"
-            title="Delete"
-            (click)="openDialog()"
-            [disabled]="messageForm.dirty"
-          >
-            <mat-icon>delete</mat-icon>
-          </button>
-          @if (messageForm.get('content')!.hasError('required')) {
-            <mat-error>Message is required</mat-error>
-          } @else if (messageForm.get('content')!.hasError('minlength')) {
-            <mat-error>Message is too short</mat-error>
-          } @else if (messageForm.get('content')!.hasError('maxlength')) {
-            <mat-error>Message is too long</mat-error>
-          }
-        </mat-form-field>
-      </form>
-    }
-  </div>
-} @else {
-  <div class="container">
-    <mat-form-field color="accent" class="search">
-      <mat-label>Search by nickname</mat-label>
+<div class="layout" [class.open]="selectedMatch()">
+  <aside class="list panel" aria-label="Matches">
+    <h1>Matches</h1>
+    <div class="control search">
+      <i class="bx bx-search" aria-hidden="true"></i>
       <input
-        matInput
-        [ngModel]="search()"
-        (ngModelChange)="search.set($event)"
+        type="search"
+        aria-label="Search by nickname"
+        placeholder="Search by nickname"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
       />
-    </mat-form-field>
-    @if (matches().length !== 0 && !loading()) {
-      <div class="content">
-        @for (match of filteredMatches(); track match.user.id) {
-          <app-match-card
-            [match]="match"
-            [preview]="getPreview(match)"
-            (clickEvent)="selectMatch(match)"
-            title="View Messages"
-          ></app-match-card>
+    </div>
+
+    <div class="scroll">
+      @if (loading()) {
+        <div class="loading-zone">
+          <ui-spinner label="Loading matches" />
+        </div>
+      } @else if (matches().length === 0) {
+        <div class="nothing">
+          <i class="bx bx-heart" aria-hidden="true"></i>
+          <strong>No match</strong>
+          <span>Like profiles to start a conversation.</span>
+          <a class="ui-btn btn-brand" routerLink="/select">Discover profiles</a>
+        </div>
+      } @else {
+        @if (newMatches().length) {
+          <h2>New matches</h2>
+          <div class="new-matches">
+            @for (match of newMatches(); track match.user.id) {
+              <app-match-card
+                variant="bubble"
+                [match]="match"
+                [selected]="match.user.id === selectedUserId()"
+                (clickEvent)="selectMatch(match)"
+              ></app-match-card>
+            }
+          </div>
+        }
+        @if (conversations().length) {
+          <h2>Messages</h2>
+          @for (match of conversations(); track match.user.id) {
+            <app-match-card
+              [match]="match"
+              [selected]="match.user.id === selectedUserId()"
+              (clickEvent)="selectMatch(match)"
+            ></app-match-card>
+          }
+        }
+        @if (filteredMatches().length === 0) {
+          <p class="nothing">No match with that nickname</p>
+        }
+      }
+    </div>
+  </aside>
+
+  <section class="chat panel" aria-label="Conversation">
+    @if (selectedMatch(); as match) {
+      <header>
+        <button
+          type="button"
+          class="icon-btn back"
+          title="Back"
+          aria-label="Back"
+          (click)="back()"
+        >
+          <i class="bx bx-arrow-back" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="who"
+          title="More Info"
+          (click)="moreInfo()"
+        >
+          <img [src]="selectedPicture()" alt="" />
+          <span>
+            <strong>{{ match.user.nickname }}</strong>
+            <small>View profile</small>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          title="Unmatch"
+          aria-label="Unmatch"
+          (click)="confirmDislike()"
+        >
+          <i class="bx bx-user-x" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="messages" #messagesContainer aria-live="polite">
+        @if (messages() === undefined) {
+          <div class="loading-zone">
+            <ui-spinner label="Loading messages" />
+          </div>
+        } @else if (messages()!.length === 0) {
+          <div class="nothing">
+            <i class="bx bx-message-rounded-dots" aria-hidden="true"></i>
+            <strong>No message</strong>
+            <span>Break the ice with {{ match.user.nickname }}:</span>
+            @for (text of icebreakers; track text) {
+              <button type="button" class="tag" (click)="useIcebreaker(text)">
+                {{ text }}
+              </button>
+            }
+          </div>
+        } @else {
+          @for (message of messages(); track message.id) {
+            <app-message
+              [message]="message"
+              [userName]="match.user.nickname"
+              [showDay]="startsDay(messages()!, $index)"
+              (editEvent)="modifyMessage(message)"
+            ></app-message>
+          }
         }
       </div>
-    }
-    @if (loading()) {
-      <div class="content loading">
-        <app-loading></app-loading>
+
+      <form [formGroup]="messageForm" (ngSubmit)="submit()">
+        @if (isModifying()) {
+          <div class="editing">
+            <span
+              ><i class="bx bx-pencil" aria-hidden="true"></i> Editing your
+              message</span
+            >
+            <button
+              type="button"
+              class="ui-btn ui-btn-ghost-danger"
+              title="Delete"
+              [disabled]="messageForm.dirty"
+              (click)="openDialog()"
+            >
+              <i class="bx bx-trash" aria-hidden="true"></i> Delete
+            </button>
+            <button
+              type="button"
+              class="ui-btn ui-btn-ghost"
+              title="Cancel"
+              (click)="unModifyMessage()"
+            >
+              Cancel
+            </button>
+          </div>
+        }
+        <div class="composer">
+          <div class="control">
+            <textarea
+              formControlName="content"
+              rows="1"
+              aria-label="Message"
+              placeholder="Write a message…"
+              [attr.maxlength]="maxLength"
+              (keydown.enter)="onEnter($event)"
+            ></textarea>
+          </div>
+          <button
+            type="submit"
+            class="send"
+            [title]="isModifying() ? 'Update' : 'Send'"
+            [attr.aria-label]="isModifying() ? 'Update' : 'Send'"
+            [disabled]="
+              messageForm.invalid || (isModifying() && !messageForm.dirty)
+            "
+          >
+            <i
+              [class]="isModifying() ? 'bx bx-check' : 'bx bxs-send'"
+              aria-hidden="true"
+            ></i>
+          </button>
+        </div>
+        @if ((messageForm.value.content?.length ?? 0) > maxLength - 80) {
+          <span class="field-hint"
+            >{{ messageForm.value.content.length }} / {{ maxLength }}</span
+          >
+        }
+      </form>
+    } @else {
+      <div class="nothing placeholder">
+        <i class="bx bx-message-square-detail" aria-hidden="true"></i>
+        <span>Pick a match to read the conversation.</span>
       </div>
     }
-    @if (matches().length === 0 && !loading()) {
-      <div class="content nothing">
-        <span>No match</span>
-      </div>
-    }
-  </div>
-}
+  </section>
+</div>

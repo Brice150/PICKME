@@ -1,0 +1,53 @@
+<div class="page tour panel">
+  <img [src]="picture()" alt="" />
+  <div class="body">
+    <span class="ui-eyebrow"
+      >Step {{ currentIndex() + 1 }} of {{ steps.length }}</span
+    >
+    <h1>
+      <i [class]="current().icon" aria-hidden="true"></i>{{ current().title }}
+    </h1>
+    <p>{{ current().text }}</p>
+
+    <div class="dots" aria-hidden="true">
+      @for (step of steps; track step.title) {
+        <span [class.active]="$index === currentIndex()"></span>
+      }
+    </div>
+
+    <div class="nav">
+      @if (currentIndex() > 0) {
+        <button
+          type="button"
+          class="ui-btn"
+          title="Previous"
+          (click)="previous()"
+        >
+          Back
+        </button>
+      }
+      @if (isLast()) {
+        <button
+          type="button"
+          class="ui-btn btn-brand next"
+          title="Start Now"
+          (click)="startNow()"
+        >
+          Start Now
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="ui-btn btn-brand next"
+          title="Next"
+          (click)="next()"
+        >
+          Next
+        </button>
+        <button type="button" class="ui-btn ui-btn-ghost" (click)="startNow()">
+          Skip
+        </button>
+      }
+    </div>
+  </div>
+</div>

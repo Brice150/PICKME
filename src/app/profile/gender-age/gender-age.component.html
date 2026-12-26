@@ -1,39 +1,59 @@
 <form [formGroup]="genderAgeForm" (ngSubmit)="updateGenderAge()">
-  <mat-form-field color="accent">
-    <mat-label>Gender</mat-label>
-    <mat-select formControlName="gender">
-      @for (gender of genders; track gender) {
-        <mat-option [value]="gender">{{ gender }}</mat-option>
-      }
-    </mat-select>
-    @if (genderAgeForm.get('gender')!.hasError('required')) {
-      <mat-error>Gender is required</mat-error>
-    }
-  </mat-form-field>
-  <mat-form-field color="accent">
-    <mat-label>Gender Search</mat-label>
-    <mat-select formControlName="genderSearch">
-      @for (gender of genders; track gender) {
-        <mat-option [value]="gender">{{ gender }}</mat-option>
-      }
-    </mat-select>
-    @if (genderAgeForm.get('genderSearch')!.hasError('required')) {
-      <mat-error>Gender Search is required</mat-error>
-    }
-  </mat-form-field>
-  <div class="slide-container">
-    <span>Age</span>
-    <mat-slider min="18" max="80" discrete>
-      <input matSliderStartThumb formControlName="minAge" />
-      <input matSliderEndThumb formControlName="maxAge" />
-    </mat-slider>
+  <div class="field">
+    <span class="field-label">I am</span>
+    <ui-segmented
+      label="Gender"
+      [block]="true"
+      [options]="genders"
+      [value]="genderAgeForm.value.gender"
+      (valueChange)="choose('gender', $event)"
+    />
   </div>
-  <div class="button-container">
-    @if (genderAgeForm.dirty) {
-      <button type="button" title="Cancel" (click)="cancel()">Cancel</button>
-    }
-    @if (genderAgeForm.valid && genderAgeForm.dirty) {
-      <button title="Update" type="submit">Update</button>
-    }
+  <div class="field">
+    <span class="field-label">I am looking for</span>
+    <ui-segmented
+      label="Gender Search"
+      [block]="true"
+      [options]="genders"
+      [value]="genderAgeForm.value.genderSearch"
+      (valueChange)="choose('genderSearch', $event)"
+    />
   </div>
+  <ui-slider
+    class="field"
+    label="Minimum age"
+    unit="years"
+    [min]="18"
+    [max]="80"
+    formControlName="minAge"
+  />
+  <ui-slider
+    class="field"
+    label="Maximum age"
+    unit="years"
+    [min]="18"
+    [max]="80"
+    formControlName="maxAge"
+  />
+  @if (genderAgeForm.value.minAge > genderAgeForm.value.maxAge) {
+    <p class="field-error">The minimum age is above the maximum one.</p>
+  }
+  @if (genderAgeForm.dirty) {
+    <div class="form-actions">
+      <button type="button" class="ui-btn" title="Cancel" (click)="cancel()">
+        Cancel
+      </button>
+      <button
+        type="submit"
+        class="ui-btn btn-brand"
+        title="Update"
+        [disabled]="
+          genderAgeForm.invalid ||
+          genderAgeForm.value.minAge > genderAgeForm.value.maxAge
+        "
+      >
+        Save
+      </button>
+    </div>
+  }
 </form>

@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../core/services/toast.service';
 import { of, throwError } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../testing/spy';
 import { DeletedAccount } from '../core/interfaces/deleted-account';
@@ -22,7 +21,7 @@ describe('AdminComponent', () => {
   let fixture: ComponentFixture<AdminComponent>;
   let component: AdminComponent;
   let adminService: SpyObj<AdminService>;
-  let toastr: SpyObj<ToastrService>;
+  let toast: SpyObj<ToastService>;
 
   /** Starts the back office with a first page of accounts. */
   function start(users: User[] = [userFixture({ id: 2 })]): void {
@@ -37,7 +36,7 @@ describe('AdminComponent', () => {
       'getAllDeletedAccounts',
       'deleteUser',
     ]);
-    toastr = createSpyObj<ToastrService>(['success']);
+    toast = createSpyObj<ToastService>(['success', 'celebrate']);
     adminService.getAdminStats.mockReturnValue(
       of({
         totalUsers: 10,
@@ -51,9 +50,8 @@ describe('AdminComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AdminComponent],
       providers: [
-        provideNoopAnimations(),
         { provide: AdminService, useValue: adminService },
-        { provide: ToastrService, useValue: toastr },
+        { provide: ToastService, useValue: toast },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(AdminComponent);
@@ -146,7 +144,7 @@ describe('AdminComponent', () => {
     component.deleteUser(user);
 
     expect(component.users().map((u) => u.id)).toEqual([3]);
-    expect(toastr.success.mock.lastCall![1]).toBe('User Deleted');
+    expect(toast.success.mock.lastCall![1]).toBe('User Deleted');
   });
 
   it('says nothing when the deleted account was already gone from the list', () => {
@@ -156,6 +154,6 @@ describe('AdminComponent', () => {
     component.deleteUser(userFixture({ id: 2 }));
 
     expect(component.users().length).toBe(1);
-    expect(toastr.success).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
   });
 });

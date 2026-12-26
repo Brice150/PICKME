@@ -9,23 +9,27 @@ describe('MatchCardComponent', () => {
   let component: MatchCardComponent;
   let clicks: number;
 
-  /** Builds the conversation held with Alice. */
-  function match(messages: Partial<Message>[] = []): Match {
+  /** Builds the match with Alice, and what was last written in it. */
+  function match(message?: Partial<Message>): Match {
     return {
       user: userFixture({ id: 2, nickname: 'Alice' }),
-      messages: messages.map((message, index) => ({
-        id: index + 1,
+      lastMessage: message && {
+        id: 1,
         date: new Date(),
         sender: 'Alice',
         ...message,
-      })),
+      },
     };
   }
 
-  function render(value: Match, messageMode = false): void {
+  function render(value: Match, variant: 'row' | 'bubble' = 'row'): void {
     fixture.componentRef.setInput('match', value);
-    fixture.componentRef.setInput('messageMode', messageMode);
+    fixture.componentRef.setInput('variant', variant);
     fixture.detectChanges();
+  }
+
+  function text(): string {
+    return fixture.nativeElement.textContent;
   }
 
   beforeEach(async () => {
@@ -38,70 +42,43 @@ describe('MatchCardComponent', () => {
     component.clickEvent.subscribe(() => clicks++);
   });
 
-  it('displays the nickname of the match', () => {
+  it('invites to write to a match nobody has written to', () => {
     render(match());
 
-    expect(fixture.nativeElement.textContent).toContain('Alice');
+    expect(text()).toContain('Send a message to Alice');
+    expect(component.awaitsAnswer()).toBe(false);
   });
 
-  it('displays the preview it is given', () => {
-    fixture.componentRef.setInput('match', match());
-    fixture.componentRef.setInput('preview', 'see you tomorrow');
-    fixture.detectChanges();
+  it('shows a new match as a round with its name', () => {
+    render(match(), 'bubble');
 
-    expect(fixture.nativeElement.textContent).toContain('see you tomorrow');
+    expect(text().trim()).toBe('Alice');
   });
 
-  it('signals a conversation whose last message comes from the match', () => {
-    render(match([{ content: 'hello', sender: 'Alice' }]));
+  it('says it is the turn of the user when the match wrote last', () => {
+    render(match({ content: 'hello' }));
 
-    expect(component.isLastMessageFromMatch()).toBe(true);
+    expect(text()).toContain('hello');
+    expect(text()).toContain('Your turn');
   });
 
-  it('signals nothing when the connected user wrote last', () => {
-    render(
-      match([
-        { content: 'hello', sender: 'Alice' },
-        { content: 'hi', sender: 'Bob' },
-      ]),
-    );
+  it('waits for nothing when the connected user wrote last', () => {
+    render(match({ content: 'hi', sender: 'Bob' }));
 
-    expect(component.isLastMessageFromMatch()).toBe(false);
+    expect(component.awaitsAnswer()).toBe(false);
   });
 
-  it('signals nothing on a conversation that has not started', () => {
-    render(match());
+  it('previews a deleted message as such', () => {
+    render(match({ content: undefined }));
 
-    expect(component.isLastMessageFromMatch()).toBe(false);
-  });
-
-  it('ignores the deleted messages when looking for the last one', () => {
-    render(
-      match([
-        { content: 'hello', sender: 'Alice' },
-        { content: undefined, sender: 'Bob' },
-      ]),
-    );
-
-    expect(component.isLastMessageFromMatch()).toBe(true);
-  });
-
-  it('signals nothing when every message has been deleted', () => {
-    render(match([{ content: undefined, sender: 'Alice' }]));
-
-    expect(component.isLastMessageFromMatch()).toBe(false);
-  });
-
-  it('stops signalling once the conversation is open', () => {
-    render(match([{ content: 'hello', sender: 'Alice' }]), true);
-
-    expect(component.isLastMessageFromMatch()).toBe(false);
+    expect(component.preview()).toBe('Message deleted');
+    expect(component.awaitsAnswer()).toBe(false);
   });
 
   it('reports the click that opens the conversation', () => {
     render(match());
 
-    component.click();
+    fixture.nativeElement.querySelector('button').click();
 
     expect(clicks).toBe(1);
   });

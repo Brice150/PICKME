@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -18,6 +19,13 @@ public class MessageController {
 
   public MessageController(MessageService messageService) {
     this.messageService = messageService;
+  }
+
+  @GetMapping("/{userId}")
+  public ResponseEntity<List<Message>> getConversation(@PathVariable("userId") Long userId) {
+    return messageService.getConversation(userId)
+      .map(messages -> new ResponseEntity<>(messages, HttpStatus.OK))
+      .orElseGet(() -> new ResponseEntity<>(HttpStatus.FORBIDDEN));
   }
 
   @PostMapping()

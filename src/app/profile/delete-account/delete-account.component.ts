@@ -6,9 +6,7 @@ import {
   output,
 } from '@angular/core';
 import { User } from '../../core/interfaces/user';
-import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
-import { MatDialog } from '@angular/material/dialog';
-import { filter } from 'rxjs';
+import { DialogService } from '../../core/services/dialog.service';
 
 @Component({
   selector: 'app-delete-account',
@@ -18,21 +16,16 @@ import { filter } from 'rxjs';
   styleUrl: './delete-account.component.css',
 })
 export class DeleteAccountComponent {
-  private readonly dialog = inject(MatDialog);
+  private readonly dialogService = inject(DialogService);
 
   readonly user = input<User>();
   readonly deleteEvent = output<void>();
 
   openDialog(): void {
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: 'delete your account',
-    });
-
-    dialogRef
-      .afterClosed()
-      .pipe(filter((res: boolean) => res))
-      .subscribe(() => {
+    this.dialogService.confirm('delete your account').subscribe((confirmed) => {
+      if (confirmed) {
         this.deleteEvent.emit();
-      });
+      }
+    });
   }
 }

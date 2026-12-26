@@ -2,8 +2,6 @@ package com.packages.backend.service.impl;
 
 import com.packages.backend.TestFixtures;
 import com.packages.backend.exception.MessageNotFoundException;
-import com.packages.backend.model.Match;
-import com.packages.backend.model.dto.UserDTOMapperRestricted;
 import com.packages.backend.model.entity.Message;
 import com.packages.backend.model.entity.User;
 import com.packages.backend.repository.MessageRepository;
@@ -34,8 +32,6 @@ import static org.mockito.Mockito.when;
 @DisplayName("MessageServiceImpl")
 class MessageServiceImplTest {
 
-  private static final UserDTOMapperRestricted MAPPER = new UserDTOMapperRestricted();
-
   @Mock
   private MessageRepository messageRepository;
   @Mock
@@ -50,10 +46,9 @@ class MessageServiceImplTest {
   @DisplayName("stamps a message sent to a match and notifies its receiver")
   void addMessageStampsAndNotifies() {
     User connectedUser = TestFixtures.user(1L);
-    User receiver = TestFixtures.user(2L);
     Message message = new Message("hello", null, null, null, 2L);
     when(userService.getConnectedUser()).thenReturn(connectedUser);
-    when(userService.getAllUserMatches()).thenReturn(List.of(new Match(MAPPER.apply(receiver), List.of())));
+    when(userService.isMatch(2L)).thenReturn(true);
     when(messageRepository.save(message)).thenReturn(message);
 
     Optional<Message> sent = messageService.addMessage(message);
@@ -69,10 +64,8 @@ class MessageServiceImplTest {
   @DisplayName("refuses a message sent to a profile that is not a match")
   void addMessageRefusesAProfileThatIsNotAMatch() {
     User connectedUser = TestFixtures.user(1L);
-    User stranger = TestFixtures.user(3L);
     Message message = new Message("hello", null, null, null, 2L);
     when(userService.getConnectedUser()).thenReturn(connectedUser);
-    when(userService.getAllUserMatches()).thenReturn(List.of(new Match(MAPPER.apply(stranger), List.of())));
 
     assertThat(messageService.addMessage(message)).isEmpty();
     verify(messageRepository, never()).save(any());
@@ -80,15 +73,21 @@ class MessageServiceImplTest {
   }
 
   @Test
-  @DisplayName("refuses a message the connected user sends to themselves")
-  void addMessageRefusesAMessageSentToOneself() {
-    User connectedUser = TestFixtures.user(1L);
-    Message message = new Message("hello", null, null, null, 1L);
-    when(userService.getConnectedUser()).thenReturn(connectedUser);
+  @DisplayName("reads the conversation with a match")
+  void getConversationReadsTheMessagesOfAMatch() {
+    List<Message> messages = List.of(message(1L, "hello", 1L));
+    when(userService.isMatch(2L)).thenReturn(true);
+    when(userService.getConnectedUser()).thenReturn(TestFixtures.user(1L));
+    when(messageRepository.getUserMessagesByFk(1L, 2L)).thenReturn(messages);
 
-    assertThat(messageService.addMessage(message)).isEmpty();
-    verify(userService, never()).getAllUserMatches();
-    verify(messageRepository, never()).save(any());
+    assertThat(messageService.getConversation(2L)).contains(messages);
+  }
+
+  @Test
+  @DisplayName("hides the conversation with a profile that is not a match")
+  void getConversationRefusesAProfileThatIsNotAMatch() {
+    assertThat(messageService.getConversation(2L)).isEmpty();
+    verify(messageRepository, never()).getUserMessagesByFk(anyLong(), anyLong());
   }
 
   @Test

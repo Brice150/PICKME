@@ -14,23 +14,14 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { fieldError } from '../../core/utils/field-error';
 import { User } from '../../core/interfaces/user';
 import { ConnectService } from '../../core/services/connect.service';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-password',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-  ],
+  imports: [ReactiveFormsModule],
   templateUrl: './password.component.html',
   styleUrl: './password.component.css',
 })
@@ -108,5 +99,9 @@ export class PasswordComponent implements OnInit {
       this.passwordForm.markAsUntouched();
       this.passwordForm.markAsPristine();
     }
+  }
+
+  error(name: string, label: string): string | undefined {
+    return fieldError(this.passwordForm.get(name), label);
   }
 }
