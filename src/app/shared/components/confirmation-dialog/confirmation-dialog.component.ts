@@ -1,29 +1,15 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  OnInit,
-} from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 @Component({
   selector: 'app-confirmation-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
   templateUrl: './confirmation-dialog.component.html',
   styleUrl: './confirmation-dialog.component.css',
 })
-export class ConfirmationDialogComponent implements OnInit {
-  dialogRef = inject<MatDialogRef<ConfirmationDialogComponent>>(MatDialogRef);
-  private readonly data = inject(MAT_DIALOG_DATA);
-
-  action = 'delete';
-
-  ngOnInit(): void {
-    if (this.data) {
-      this.action = this.data;
-    }
-  }
+export class ConfirmationDialogComponent {
+  private readonly dialogRef = inject<DialogRef<boolean>>(DialogRef);
+  readonly action: string = inject<string>(DIALOG_DATA) || 'delete';
 
   cancel(): void {
     this.dialogRef.close(false);

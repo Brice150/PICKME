@@ -1,21 +1,24 @@
-<div class="container" [title]="'Deleted By ' + deletedAccount().deletedBy">
-  <img [src]="imagePath + 'No-Image.png'" [alt]="deletedAccount().nickname" />
-  <div class="infos-container">
-    <span class="info">{{ deletedAccount().email | description: 19 }}</span>
-    <div class="stats">
-      <div class="stat">
-        <span>{{ deletedAccount().totalDislikes }}</span>
-        <i class="bx bxs-dislike"></i>
-      </div>
-      <div class="stat">
-        <span>{{ deletedAccount().totalLikes }}</span>
-        <i class="bx bxs-like"></i>
-      </div>
-      <div class="stat">
-        <span>{{ deletedAccount().totalMatches }}</span>
-        <i class="bx bxs-flame gold"></i>
-      </div>
-    </div>
-    <span class="info">{{ deletedAccount().deletionDate! | customDate }}</span>
-  </div>
+<div class="card" [title]="'Deleted By ' + deletedAccount().deletedBy">
+  <img [src]="noImage" alt="" />
+  <span class="infos">
+    <strong>{{ deletedAccount().email }}</strong>
+    <span class="stats">
+      <span
+        ><i class="bx bx-x" title="Dislikes"></i
+        >{{ deletedAccount().totalDislikes }}</span
+      >
+      <span
+        ><i class="bx bxs-heart" title="Likes"></i
+        >{{ deletedAccount().totalLikes }}</span
+      >
+      <span
+        ><i class="bx bxs-message-rounded" title="Matches"></i
+        >{{ deletedAccount().totalMatches }}</span
+      >
+    </span>
+    <small
+      >Deleted {{ deletedAccount().deletionDate! | customDate }} by
+      {{ deletedAccount().deletedBy }}</small
+    >
+  </span>
 </div>

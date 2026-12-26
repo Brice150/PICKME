@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { User } from '../../core/interfaces/user';
 import { ConnectService } from '../../core/services/connect.service';
 import { userFixture } from '../../core/testing/user.fixture';
@@ -26,7 +25,6 @@ describe('PasswordComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PasswordComponent],
       providers: [
-        provideNoopAnimations(),
         {
           provide: ConnectService,
           useValue: { connectedUser: signal(userFixture()) },

@@ -18,6 +18,12 @@ export class MatchService {
     });
   }
 
+  getConversation(userId: number): Observable<Message[]> {
+    return this.http.get<Message[]>(`${this.apiServerUrl}/message/${userId}`, {
+      withCredentials: true,
+    });
+  }
+
   addMessage(message: Message): Observable<Message> {
     return this.http.post<Message>(`${this.apiServerUrl}/message`, message, {
       withCredentials: true,

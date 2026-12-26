@@ -1,89 +1,59 @@
-.container {
+.card {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: var(--space-3);
   width: 100%;
-  backdrop-filter: blur(2px);
-  background-color: var(--glass-background);
-  margin: 5px;
-  border-radius: 20px;
-  cursor: pointer;
-  overflow: hidden;
-  transition: 0.5s ease;
-}
-
-.container::before {
-  content: '';
-  position: absolute;
-  background-color: var(--primary);
-  height: 0%;
-  top: 0;
-  left: 0;
-  width: 100%;
-  transition: 0.5s ease;
-  z-index: -1;
-}
-
-.container:hover::before {
   height: 100%;
-  border-radius: 20px;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card-compact);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
 }
 
-.container:hover {
-  color: var(--secondary);
+button.card {
+  cursor: pointer;
 }
 
-.container img {
-  width: 60px;
-  min-width: 60px;
-  height: 60px;
+button.card:hover {
+  border-color: var(--primary);
+}
+
+img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
   object-fit: cover;
-  border-radius: 10px;
-  background-color: var(--primary);
 }
 
-.container .infos-container {
+.infos {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
-.container .infos-container > * {
-  margin: 4px 0;
-}
-
-.container .info {
-  width: 170px;
-  font-size: 17px;
-  font-weight: 700;
-  text-align: center;
+strong {
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.container .stats {
+.stats {
   display: flex;
-  justify-content: space-evenly;
+  gap: var(--space-3);
+  color: var(--text-muted);
+}
+
+.stats span {
+  display: inline-flex;
   align-items: center;
-  width: 170px;
+  gap: 4px;
 }
 
-.container .stats .stat {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.container .stats .stat span {
-  margin-right: 3px;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.container .stats .stat i {
-  font-size: 20px;
-}
-
-.container .stats .stat i.gold {
-  color: var(--liked);
+small {
+  color: var(--text-subtle);
 }

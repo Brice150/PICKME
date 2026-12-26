@@ -1,10 +1,23 @@
-<div class="container">
-  @for (notification of notifications(); track notification.id) {
-    <div class="content">
-      <app-notification
-        [notification]="notification"
-        (click)="goTo()"
-      ></app-notification>
-    </div>
-  }
-</div>
+<section class="panel" aria-label="Notifications">
+  <header>
+    <h2>Notifications</h2>
+    <button type="button" class="icon-btn" title="Close" (click)="close()">
+      <i class="bx bx-x" aria-hidden="true"></i>
+    </button>
+  </header>
+  <ul>
+    @for (notification of notifications(); track notification.id) {
+      <li>
+        <app-notification
+          [notification]="notification"
+          (openEvent)="goTo()"
+        ></app-notification>
+      </li>
+    } @empty {
+      <li class="empty">
+        <i class="bx bx-bell-off" aria-hidden="true"></i>
+        <span>Nothing new for now</span>
+      </li>
+    }
+  </ul>
+</section>

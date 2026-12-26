@@ -4,8 +4,12 @@ import { candidate, stubApi } from './api-stub';
 const API = 'http://localhost:5000';
 
 /** Builds a conversation the messaging screen can display. */
-function conversation(id: number, nickname: string, messages: unknown[] = []) {
-  return { user: candidate(id, nickname), messages };
+function conversation(
+  id: number,
+  nickname: string,
+  lastMessage: unknown = null,
+) {
+  return { user: candidate(id, nickname), lastMessage };
 }
 
 function message(id: number, sender: string, content: string | null) {
@@ -31,7 +35,7 @@ test.describe('conversations', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify([
-          conversation(2, 'Alice', [message(1, 'Alice', 'see you tomorrow')]),
+          conversation(2, 'Alice', message(1, 'Alice', 'see you tomorrow')),
           conversation(3, 'Chloé'),
         ]),
       }),
@@ -55,8 +59,15 @@ test.describe('conversations', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify([
-          conversation(2, 'Alice', [message(1, 'Alice', 'bonjour')]),
+          conversation(2, 'Alice', message(1, 'Alice', 'bonjour')),
         ]),
+      }),
+    );
+    await page.route(`${API}/message/2`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([message(1, 'Alice', 'bonjour')]),
       }),
     );
     await page.route(`${API}/message`, (route) =>
@@ -70,7 +81,9 @@ test.describe('conversations', () => {
     await page.goto('/match');
     await page.getByTitle('View Messages').first().click();
 
-    await expect(page.getByText('bonjour')).toBeVisible();
+    await expect(
+      page.locator('app-message').getByText('bonjour'),
+    ).toBeVisible();
 
     await page.getByLabel('Message', { exact: true }).fill('à demain');
     await page.getByTitle('Send').click();
@@ -80,6 +93,9 @@ test.describe('conversations', () => {
   });
 
   test('goes back to the list of conversations', async ({ page }) => {
+    // Both panes stand side by side on a wide screen: there is only somewhere to go back to on a
+    // phone.
+    await page.setViewportSize({ width: 390, height: 800 });
     await page.route(`${API}/match/all`, (route) =>
       route.fulfill({
         status: 200,
@@ -88,11 +104,19 @@ test.describe('conversations', () => {
       }),
     );
 
+    await page.route(`${API}/message/2`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '[]',
+      }),
+    );
+
     await page.goto('/match');
     await page.getByTitle('View Messages').first().click();
-    await expect(page.getByText('No message')).toBeVisible();
+    await expect(page.getByText('No message', { exact: true })).toBeVisible();
 
-    await page.getByTitle('Back').click();
+    await page.getByTitle('Back', { exact: true }).click();
 
     await expect(page.getByLabel('Search by nickname')).toBeVisible();
   });

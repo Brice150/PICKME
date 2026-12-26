@@ -1,13 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   input,
   output,
-  signal,
-  viewChild,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
 import { AlcoholDrinking } from '../../core/enums/alcohol-drinking';
 import { Animals } from '../../core/enums/animals';
 import { Gamer } from '../../core/enums/gamer';
@@ -18,13 +14,12 @@ import { Smokes } from '../../core/enums/smokes';
 import { SportPractice } from '../../core/enums/sport-practice';
 import { Preference } from '../../core/interfaces/preference';
 import { User } from '../../core/interfaces/user';
-import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
 import { PreferenceComponent } from './preference/preference.component';
 
 @Component({
   selector: 'app-preferences',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, PreferenceComponent, PaginatorComponent],
+  imports: [PreferenceComponent],
   templateUrl: './preferences.component.html',
   styleUrl: './preferences.component.css',
 })
@@ -32,8 +27,6 @@ export class PreferencesComponent {
   readonly user = input.required<User>();
   readonly updateEvent = output<string>();
   // The question currently on screen, absent until it has been rendered.
-  readonly preference = viewChild<PreferenceComponent>('preference');
-  readonly currentPreferenceIndex = signal(0);
   alcoholDrinking: string[] = Object.values(AlcoholDrinking);
   smokes: string[] = Object.values(Smokes);
   sportPractice: string[] = Object.values(SportPractice);
@@ -47,7 +40,7 @@ export class PreferencesComponent {
       title: 'Alcohol Drinking',
       name: 'alcoholDrinking',
       elements: this.alcoholDrinking,
-      class: 'bx bxs-drink',
+      class: 'bx bx-drink',
     },
     {
       title: 'Smoking',
@@ -56,7 +49,7 @@ export class PreferencesComponent {
       class: 'bx bx-wind',
     },
     {
-      title: 'Sport Pratice',
+      title: 'Sport',
       name: 'sportPractice',
       elements: this.sportPractice,
       class: 'bx bx-dumbbell',
@@ -71,7 +64,7 @@ export class PreferencesComponent {
       title: 'Gamer',
       name: 'gamer',
       elements: this.gamer,
-      class: 'bx bxs-joystick',
+      class: 'bx bx-joystick',
     },
     {
       title: 'Animals',
@@ -83,29 +76,18 @@ export class PreferencesComponent {
       title: 'Organised',
       name: 'organised',
       elements: this.organised,
-      class: 'bx bxs-layer',
+      class: 'bx bx-layer',
     },
     {
       title: 'Personality',
       name: 'personality',
       elements: this.personality,
-      class: 'bx bxs-user-voice',
+      class: 'bx bx-user-voice',
     },
   ];
 
   /** The question the paginator has brought on screen. */
-  readonly currentPreference = computed(
-    () => this.preferences[this.currentPreferenceIndex()],
-  );
-
   updatePreferences(): void {
     this.updateEvent.emit('Preferences Updated');
-  }
-
-  handlePageEvent(pageIndex: number) {
-    this.currentPreferenceIndex.set(pageIndex);
-    if (this.preference()?.preferenceForm.dirty) {
-      this.preference()?.cancel();
-    }
   }
 }

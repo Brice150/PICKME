@@ -1,75 +1,17 @@
-form {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  padding: 10px;
-  animation: none;
+:host {
+  display: block;
 }
 
-form.invalidLogin {
-  animation-name: invalidLogin;
-  animation-duration: 0.1s;
-  animation-direction: alternate;
-  animation-iteration-count: 8;
+.invalidLogin {
+  animation: shake 0.4s ease 2;
 }
 
-@keyframes invalidLogin {
-  from {
-    transform: translateX(-5px);
+@keyframes shake {
+  25% {
+    transform: translateX(-8px);
   }
-  to {
-    transform: translateX(5px);
+
+  75% {
+    transform: translateX(8px);
   }
-}
-
-mat-form-field {
-  width: 100%;
-}
-
-.button-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-form .button-container button {
-  border: none;
-  background-color: var(--glass-background);
-  cursor: pointer;
-  text-decoration: none;
-  color: var(--primary);
-  padding: 15px 30px;
-  margin: 10px;
-  text-transform: uppercase;
-  font-weight: 600;
-  letter-spacing: 1px;
-  overflow: hidden;
-  border-radius: 10px;
-  transition: 0.5s ease;
-  backdrop-filter: blur(2px);
-  font-size: 14px;
-  font-family: Roboto, sans-serif;
-}
-
-form .button-container button::before {
-  content: '';
-  position: absolute;
-  background-color: var(--liked);
-  height: 0%;
-  top: 0;
-  left: 0;
-  width: 100%;
-  transition: 0.5s ease;
-  z-index: -1;
-}
-
-form .button-container button:hover::before {
-  height: 100%;
-  border-radius: 10px;
-}
-
-form .button-container button:hover {
-  color: var(--secondary);
 }

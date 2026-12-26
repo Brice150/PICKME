@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../core/services/toast.service';
+import { of } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../testing/spy';
 import { Gender } from '../core/enums/gender';
 import { ConnectService } from '../core/services/connect.service';
@@ -35,15 +35,14 @@ describe('DemoComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DemoComponent],
       providers: [
-        provideNoopAnimations(),
         { provide: ConnectService, useValue: connectService },
         {
           provide: Router,
           useValue: createSpyObj<Router>(['navigate']),
         },
         {
-          provide: ToastrService,
-          useValue: createSpyObj<ToastrService>(['success']),
+          provide: ToastService,
+          useValue: createSpyObj<ToastService>(['celebrate']),
         },
       ],
     }).compileComponents();
@@ -52,60 +51,63 @@ describe('DemoComponent', () => {
     fixture.detectChanges();
   }
 
-  it('walks the visitor through the four steps, starting on the first', async () => {
+  it('walks the visitor through the three steps, starting on the first', async () => {
     await build(false);
 
-    expect(component.demos).toEqual(['profile', 'select', 'match', 'start']);
+    expect(component.steps.map((step) => step.title)).toEqual([
+      'Build your profile',
+      'Swipe',
+      'Chat',
+    ]);
     expect(component.currentIndex()).toBe(0);
+    expect(component.isLast()).toBe(false);
   });
 
   it('tailors the samples to the account that has just been created', async () => {
     await build(true);
 
-    expect(component.userGender()).toBe(Gender.WOMAN);
-    expect(component.userGenderSearch()).toBe(Gender.MAN);
+    expect(component.picture()).toContain('woman-profile-demo');
+    component.next();
+    expect(component.picture()).toContain('man-select-demo');
   });
 
   it('falls back on neutral samples for a visitor who did not register', async () => {
     await build(false);
 
-    expect(component.userGender()).toBe(Gender.MAN);
-    expect(component.userGenderSearch()).toBe(Gender.WOMAN);
+    expect(component.picture()).toContain('man-profile-demo');
+    component.next();
+    expect(component.picture()).toContain('woman-select-demo');
   });
 
-  it('moves forward through the steps', async () => {
+  it('moves between the steps without leaving them', async () => {
     await build(false);
 
+    component.previous();
+    expect(component.currentIndex()).toBe(0);
     component.next();
-
+    component.next();
+    component.next();
+    expect(component.currentIndex()).toBe(2);
+    expect(component.isLast()).toBe(true);
+    component.previous();
     expect(component.currentIndex()).toBe(1);
-    expect(component.animationDirection).toBe('next');
   });
 
-  it('stops on the last step', async () => {
-    await build(false);
-    component.currentIndex.set(3);
+  it('logs the new account in at the end of the tour', async () => {
+    await build(true);
+    connectService.login.mockReturnValue(of(userFixture()));
 
-    component.next();
+    component.startNow();
 
-    expect(component.currentIndex()).toBe(3);
+    expect(connectService.login).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/profile']);
   });
 
-  it('moves back through the steps', async () => {
-    await build(false);
-    component.next();
-
-    component.previous();
-
-    expect(component.currentIndex()).toBe(0);
-    expect(component.animationDirection).toBe('previous');
-  });
-
-  it('stops on the first step', async () => {
+  it('goes back to the sign in screen without a new account', async () => {
     await build(false);
 
-    component.previous();
+    component.startNow();
 
-    expect(component.currentIndex()).toBe(0);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/']);
   });
 });

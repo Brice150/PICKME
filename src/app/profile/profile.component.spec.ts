@@ -1,14 +1,18 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../core/services/toast.service';
 import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
 import { createSpyObj, SpyObj } from '../../testing/spy';
 import { Geolocation } from '../core/interfaces/geolocation';
 import { User } from '../core/interfaces/user';
 import { ConnectService } from '../core/services/connect.service';
 import { ProfileService } from '../core/services/profile.service';
 import { userFixture } from '../core/testing/user.fixture';
+import { Animals } from '../core/enums/animals';
+import { Gamer } from '../core/enums/gamer';
+import { Organised } from '../core/enums/organised';
+import { Smokes } from '../core/enums/smokes';
 import { ProfileComponent } from './profile.component';
 
 describe('ProfileComponent', () => {
@@ -16,7 +20,7 @@ describe('ProfileComponent', () => {
   let component: ProfileComponent;
   let connectService: SpyObj<ConnectService>;
   let profileService: SpyObj<ProfileService>;
-  let toastr: SpyObj<ToastrService>;
+  let toast: SpyObj<ToastService>;
   let connectedUser: User;
 
   /** Makes the ip lookup answer with a position. */
@@ -34,7 +38,7 @@ describe('ProfileComponent', () => {
   }
 
   function lastToastTitle(): string {
-    return toastr.success.mock.lastCall![1] as string;
+    return toast.success.mock.lastCall![1] as string;
   }
 
   beforeEach(async () => {
@@ -49,15 +53,15 @@ describe('ProfileComponent', () => {
       'updateUser',
       'deleteConnectedUser',
     ]);
-    toastr = createSpyObj<ToastrService>(['success']);
+    toast = createSpyObj<ToastService>(['success', 'celebrate']);
     locateAt({});
     await TestBed.configureTestingModule({
       imports: [ProfileComponent],
       providers: [
-        provideNoopAnimations(),
+        provideRouter([]),
         { provide: ConnectService, useValue: connectService },
         { provide: ProfileService, useValue: profileService },
-        { provide: ToastrService, useValue: toastr },
+        { provide: ToastService, useValue: toast },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(ProfileComponent);
@@ -114,6 +118,7 @@ describe('ProfileComponent', () => {
     component.refreshUser('Main Picture Selected');
 
     expect(lastToastTitle()).toBe('Main Picture Selected');
+    expect(component.completion()).toBe(0);
   });
 
   it('announces a picture that has been added or deleted', () => {
@@ -134,7 +139,7 @@ describe('ProfileComponent', () => {
     component.refreshUser('');
 
     expect(connectService.getConnectedUser).toHaveBeenCalled();
-    expect(toastr.success).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('logs the user out once their account is deleted', () => {
@@ -146,5 +151,27 @@ describe('ProfileComponent', () => {
     expect(component.user()).toBeUndefined();
     expect(connectService.logout).toHaveBeenCalled();
     expect(lastToastTitle()).toBe('Account Deleted');
+  });
+
+  it('measures how complete the profile is', () => {
+    connectService.connectedUser.set(
+      userFixture({
+        description: 'Hello',
+        height: 170,
+        pictures: [1, 2, 3].map((id) => ({ id, isMainPicture: id === 1 })),
+        preferences: {
+          smokes: Smokes.NO,
+          animals: Animals.MAYBE,
+          gamer: Gamer.NO,
+          organised: Organised.NO,
+        },
+      }),
+    );
+
+    expect(component.completion()).toBe(100);
+
+    connectService.connectedUser.set(undefined);
+
+    expect(component.completion()).toBe(0);
   });
 });

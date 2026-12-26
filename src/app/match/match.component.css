@@ -1,176 +1,225 @@
-.container {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  max-width: 700px;
-  background-color: var(--glass-background);
-  backdrop-filter: blur(2px);
-  border-radius: 20px;
+:host {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex: 1;
   flex-direction: column;
 }
 
-.search {
-  margin-top: 10px;
-  width: 80%;
-  max-width: 350px;
+.layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: var(--space-4);
+  width: min(100%, 1040px);
+  height: calc(100dvh - var(--header-height));
+  margin: 0 auto;
+  padding: var(--space-4);
 }
 
-::ng-deep .search .mat-mdc-form-field-subscript-wrapper {
+.list,
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-3);
+  overflow: hidden;
+}
+
+h1 {
+  margin: var(--space-1) var(--space-2) var(--space-3);
+  font-family: var(--font-display);
+  font-size: 24px;
+}
+
+h2 {
+  margin: var(--space-4) var(--space-2) var(--space-2);
+  color: var(--text-subtle);
+  font-size: var(--font-size-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.search {
+  flex: none;
+}
+
+.scroll {
+  flex: 1;
+  overflow: auto;
+}
+
+.new-matches {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  overflow-x: auto;
+}
+
+.nothing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.nothing > i {
+  color: var(--primary);
+  font-size: 40px;
+}
+
+.nothing button.tag {
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nothing button.tag:hover {
+  border-color: var(--primary);
+}
+
+.placeholder {
+  justify-content: center;
+  height: 100%;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.back {
   display: none;
+}
+
+.who {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.who img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.who span {
+  display: flex;
+  flex-direction: column;
+}
+
+.who small {
+  color: var(--text-subtle);
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-1);
+  overflow-y: auto;
 }
 
 form {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
-  width: 100%;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
 }
 
-form mat-form-field {
-  width: 90%;
+.editing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-form mat-form-field textarea {
+.editing span {
+  flex: 1;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.composer .control {
+  flex: 1;
+  border-radius: 24px;
+  padding: 0 var(--space-4);
+}
+
+.composer textarea {
+  max-height: 140px;
   resize: none;
-  min-height: 80px;
+  field-sizing: content;
 }
 
-::ng-deep form mat-form-field .mat-mdc-form-field-icon-suffix {
+.send {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-}
-
-.container .content {
-  width: 100%;
-  display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  max-height: 400px;
-  min-height: 80px;
-  overflow: scroll;
-  margin-bottom: 10px;
-}
-
-.container .content.nothing {
-  margin: 20px;
-}
-
-.container .content.loading {
-  position: relative;
-}
-
-.container .content.nothing span {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.container .title {
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  flex-wrap: wrap;
-  width: 100%;
-}
-
-.container a {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-decoration: none;
-  color: var(--primary);
-  backdrop-filter: blur(2px);
-  background-color: var(--glass-background);
-  padding: 10px;
-  margin: 5px;
-  transition: 0.5s ease;
-  cursor: pointer;
-  overflow: hidden;
-  border-radius: 10px;
-}
-
-.container a::before {
-  content: '';
-  position: absolute;
-  background-color: var(--primary);
-  height: 0%;
-  top: 0;
-  right: 0;
-  width: 100%;
-  transition: 0.5s ease;
-  z-index: -1;
-}
-
-.container a:hover::before {
-  height: 100%;
-}
-
-.container a:hover {
-  color: var(--secondary);
-}
-
-.container a i {
-  font-size: 30px;
-}
-
-app-message.left {
-  margin-right: 40px;
-}
-
-app-message.right {
-  margin-left: 40px;
-}
-
-.button-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-form .button-container button {
+  width: 48px;
+  height: 48px;
   border: none;
-  background-color: var(--glass-background);
+  border-radius: 50%;
+  background: var(--brand-gradient);
+  color: #fff;
+  font-size: 22px;
   cursor: pointer;
-  text-decoration: none;
-  color: var(--primary);
-  padding: 15px 30px;
-  margin: 10px;
-  text-transform: uppercase;
-  font-weight: 600;
-  letter-spacing: 1px;
-  overflow: hidden;
-  border-radius: 10px;
-  transition: 0.5s ease;
-  backdrop-filter: blur(2px);
-  font-size: 14px;
-  font-family: Roboto, sans-serif;
 }
 
-form .button-container button::before {
-  content: '';
-  position: absolute;
-  background-color: var(--primary);
-  height: 0%;
-  top: 0;
-  left: 0;
-  width: 100%;
-  transition: 0.5s ease;
-  z-index: -1;
+.send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
-form .button-container button:hover::before {
-  height: 100%;
-  border-radius: 10px;
-}
+@media (max-width: 760px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    height: calc(
+      100dvh - var(--header-height) - var(--tabbar-height) -
+        env(safe-area-inset-bottom)
+    );
+    padding: var(--space-2);
+  }
 
-form .button-container button:hover {
-  color: var(--secondary);
+  .list,
+  .chat {
+    flex: 1;
+  }
+
+  .layout .chat,
+  .layout.open .list {
+    display: none;
+  }
+
+  .layout.open .chat {
+    display: flex;
+  }
+
+  .back {
+    display: inline-flex;
+  }
 }

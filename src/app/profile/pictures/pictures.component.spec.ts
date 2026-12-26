@@ -1,10 +1,11 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../../testing/spy';
 import { Picture } from '../../core/interfaces/picture';
 import { User } from '../../core/interfaces/user';
 import { ProfileService } from '../../core/services/profile.service';
+import { ToastService } from '../../core/services/toast.service';
 import { userFixture } from '../../core/testing/user.fixture';
 import { PicturesComponent } from './pictures.component';
 
@@ -12,11 +13,12 @@ describe('PicturesComponent', () => {
   let fixture: ComponentFixture<PicturesComponent>;
   let component: PicturesComponent;
   let profileService: SpyObj<ProfileService>;
+  let toast: SpyObj<ToastService>;
   let user: User;
   let refreshes: string[];
 
   function picture(id: number, isMainPicture: boolean): Picture {
-    return { id, content: 'base64-' + id, isMainPicture };
+    return { id, url: `/picture/file/${id}.jpg`, isMainPicture };
   }
 
   /** Renders the album of the connected user. */
@@ -26,17 +28,29 @@ describe('PicturesComponent', () => {
     fixture.detectChanges();
   }
 
+  function photo(): File {
+    return new File(['bytes'], 'photo.png', { type: 'image/png' });
+  }
+
+  /** Lets the resizing, which goes through the reader and the image decoder, finish. */
+  async function settled(): Promise<void> {
+    await vi.waitFor(() => expect(component.isLoading()).toBe(false));
+  }
+
   beforeEach(async () => {
+    HTMLCanvasElement.prototype.toBlob = (callback: BlobCallback) =>
+      callback(new Blob(['jpeg'], { type: 'image/jpeg' }));
     profileService = createSpyObj<ProfileService>([
       'addPicture',
       'deletePicture',
       'selectMainPicture',
     ]);
+    toast = createSpyObj<ToastService>(['error']);
     await TestBed.configureTestingModule({
       imports: [PicturesComponent],
       providers: [
-        provideNoopAnimations(),
         { provide: ProfileService, useValue: profileService },
+        { provide: ToastService, useValue: toast },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(PicturesComponent);
@@ -45,39 +59,56 @@ describe('PicturesComponent', () => {
     component.refreshEvent.subscribe((message) => refreshes.push(message));
   });
 
-  /**
-   * Builds a real 1x1 PNG, so that the resizing runs on an image the browser can actually decode
-   * rather than on a stub that would never fire its load event.
-   */
-  function pngFile(): File {
-    const base64 =
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    const binary = atob(base64);
-    const bytes = Uint8Array.from(binary, (character) =>
-      character.charCodeAt(0),
-    );
-    return new File([bytes], 'avatar.png', { type: 'image/png' });
-  }
-
-  it('adds the sent picture and clears the file input', async () => {
+  it('shows one free place per picture still allowed', () => {
     render([picture(1, true)]);
-    profileService.addPicture.mockReturnValue(of(picture(2, false)));
-    const input: HTMLInputElement =
-      fixture.nativeElement.querySelector('#image');
-    // The emitter fires while `addPicture` runs: the wait has to be armed before the call.
-    const refreshed = new Promise<void>((resolve) =>
-      component.refreshEvent.subscribe(() => resolve()),
+
+    expect(component.freeSlots()).toHaveLength(5);
+  });
+
+  it('sends the chosen pictures one after the other, up to six', async () => {
+    render([1, 2, 3, 4].map((id) => picture(id, id === 1)));
+    profileService.addPicture
+      .mockReturnValueOnce(of(picture(5, false)))
+      .mockReturnValueOnce(of(picture(6, false)));
+
+    component.addPicture([photo(), photo(), photo()]);
+    await settled();
+
+    expect(profileService.addPicture).toHaveBeenCalledTimes(2);
+    expect(user.pictures).toHaveLength(6);
+    expect(refreshes).toEqual(['Picture Added', 'Picture Added']);
+  });
+
+  it('does nothing without a chosen file', () => {
+    render([]);
+
+    component.addPicture(null);
+
+    expect(component.isLoading()).toBe(false);
+    expect(profileService.addPicture).not.toHaveBeenCalled();
+  });
+
+  it('reports a file that is not a picture', async () => {
+    render([]);
+    HTMLCanvasElement.prototype.toBlob = (callback: BlobCallback) =>
+      callback(null);
+
+    component.addPicture([photo()]);
+    await settled();
+
+    expect(toast.error).toHaveBeenCalled();
+  });
+
+  it('leaves the refusal of the server to the interceptor', async () => {
+    render([]);
+    profileService.addPicture.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 403 })),
     );
 
-    component.addPicture([pngFile()]);
+    component.addPicture([photo()]);
+    await settled();
 
-    await refreshed;
-    expect(user.pictures?.[0].id).toBe(2);
-    expect(profileService.addPicture).toHaveBeenCalled();
-    // Reading the query is what used to be untested: an input the template no longer holds
-    // would fail here instead of silently later.
-    expect(input.value).toBe('');
-    expect(component.activeIndex()).toBe(0);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it('moves the main flag to the promoted picture', () => {
@@ -121,12 +152,15 @@ describe('PicturesComponent', () => {
     expect(refreshes).toEqual([]);
   });
 
-  it('keeps track of the picture the carousel stops on', () => {
-    render([picture(1, true)]);
-    component.activeIndex.set(3);
+  it('releases the buttons when a change fails', () => {
+    render([picture(1, true), picture(2, false)]);
+    const failure = throwError(() => new Error('offline'));
+    profileService.deletePicture.mockReturnValue(failure);
+    profileService.selectMainPicture.mockReturnValue(failure);
 
-    component.onSlideChange();
+    component.deletePicture(2);
+    component.selectMainPicture(2);
 
-    expect(component.activeIndex()).toBe(3);
+    expect(component.isLoading()).toBe(false);
   });
 });

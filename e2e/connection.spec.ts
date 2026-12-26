@@ -36,7 +36,7 @@ test.describe('connection', () => {
     await stubApi(page);
     await page.goto('/');
 
-    await page.getByTitle('Register').click();
+    await page.getByRole('radio', { name: 'Register' }).click();
 
     await expect(page.getByLabel('Nickname')).toBeVisible();
   });

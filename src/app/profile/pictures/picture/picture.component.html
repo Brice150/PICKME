@@ -1,27 +1,25 @@
-@if (display()) {
-  <a
-    class="top-button left"
-    title="Delete"
-    (click)="openDialog()"
-    (keyup.enter)="openDialog()"
-    tabindex="0"
-    [ngClass]="{ disabled: isLoading() }"
-    @dislikeButtonTrigger
+<img [src]="source()" alt="Your picture" loading="lazy" />
+@if (picture().isMainPicture) {
+  <span class="main">Main</span>
+} @else {
+  <button
+    type="button"
+    class="action select"
+    title="Select as main"
+    aria-label="Select as main"
+    [disabled]="isLoading()"
+    (click)="selectMain()"
   >
-    <i class="bx bxs-trash-alt"></i>
-  </a>
+    <i class="bx bx-star" aria-hidden="true"></i>
+  </button>
 }
-@if (display()) {
-  <a
-    class="top-button right"
-    [title]="!picture().isMainPicture ? 'Select Main Picture' : ''"
-    [ngClass]="{ gold: picture().isMainPicture, disabled: isLoading() }"
-    (click)="selectMainPicture()"
-    (keyup.enter)="selectMainPicture()"
-    tabindex="0"
-    @likeButtonTrigger
-  >
-    <i class="bx bxs-user-rectangle"></i>
-  </a>
-}
-<img [src]="picture().content" [alt]="picture()" />
+<button
+  type="button"
+  class="action delete"
+  title="Delete Picture"
+  aria-label="Delete Picture"
+  [disabled]="isLoading()"
+  (click)="openDialog()"
+>
+  <i class="bx bx-trash" aria-hidden="true"></i>
+</button>

@@ -1,4 +1,3 @@
-import { STEPPER_GLOBAL_OPTIONS } from '@angular/cdk/stepper';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,45 +14,28 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSliderModule } from '@angular/material/slider';
-import { MatStepperModule } from '@angular/material/stepper';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../../core/services/toast.service';
 import { Gender } from '../../core/enums/gender';
 import { Geolocation } from '../../core/interfaces/geolocation';
 import { User } from '../../core/interfaces/user';
 import { ConnectService } from '../../core/services/connect.service';
-import { MatSelectModule } from '@angular/material/select';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
 import { HttpErrorResponse } from '@angular/common/http';
-import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { SegmentedComponent } from '@brice150/socle-ui/segmented';
+import { SliderComponent } from '@brice150/socle-ui/slider';
+import { SpinnerComponent } from '@brice150/socle-ui/spinner';
+import { StepperComponent } from '@brice150/socle-ui/stepper';
+import { fieldError } from '../../core/utils/field-error';
 
 @Component({
   selector: 'app-register',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    provideNativeDateAdapter(),
-    {
-      provide: STEPPER_GLOBAL_OPTIONS,
-      useValue: { displayDefaultIndicatorType: false },
-    },
-  ],
   imports: [
     ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatDatepickerModule,
-    MatStepperModule,
-    MatSliderModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatIconModule,
-    LoadingComponent,
+    SegmentedComponent,
+    SliderComponent,
+    SpinnerComponent,
+    StepperComponent,
   ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
@@ -61,7 +43,7 @@ import { LoadingComponent } from '../../shared/components/loading/loading.compon
 export class RegisterComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly connectService = inject(ConnectService);
-  private readonly toastr = inject(ToastrService);
+  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly hide = signal(true);
@@ -70,18 +52,36 @@ export class RegisterComponent implements OnInit {
   firstFormGroup!: FormGroup;
   secondFormGroup!: FormGroup;
   thirdFormGroup!: FormGroup;
-  readonly minDate: Date;
-  readonly genders: string[] = Object.values(Gender);
+  /** Latest birth date of an adult, as a date field words it. */
+  readonly maxBirthDate: string;
+  readonly genders = Object.values(Gender).map((gender) => ({
+    value: gender,
+    label: gender,
+  }));
+  readonly steps = [
+    { label: 'About you' },
+    { label: 'Your search' },
+    { label: 'Account' },
+  ];
+  readonly step = signal(0);
   geolocation: Geolocation = {} as Geolocation;
   readonly loading = signal(false);
 
+  /** A date field accepts any typed value, its maximum only greys out the calendar. */
+  private readonly adultValidator = (
+    control: AbstractControl,
+  ): { underage: true } | null =>
+    control.value && control.value > this.maxBirthDate
+      ? { underage: true }
+      : null;
+
   constructor() {
-    const currentYear = new Date().getFullYear();
-    this.minDate = new Date(
-      currentYear - 18,
-      new Date().getMonth(),
-      new Date().getDate(),
-    );
+    const today = new Date();
+    this.maxBirthDate = [
+      today.getFullYear() - 18,
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0'),
+    ].join('-');
   }
 
   ngOnInit(): void {
@@ -102,7 +102,7 @@ export class RegisterComponent implements OnInit {
           Validators.minLength(2),
         ],
       ],
-      birthDate: ['', [Validators.required]],
+      birthDate: ['', [Validators.required, this.adultValidator]],
       distanceSearch: [100, [Validators.required]],
     });
 
@@ -196,19 +196,12 @@ export class RegisterComponent implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           this.loading.set(false);
-          this.toastr.error(error.message, 'Error', {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom error',
-          });
+          this.toast.error(error.message, 'Error');
         },
         complete: () => {
-          this.toastr.success(
+          this.toast.celebrate(
             'You are now registered !',
             'Registration Successful',
-            {
-              positionClass: 'toast-bottom-center',
-              toastClass: 'ngx-toastr custom gold',
-            },
           );
         },
       });
@@ -240,5 +233,40 @@ export class RegisterComponent implements OnInit {
       },
     };
     return user;
+  }
+
+  get currentGroup(): FormGroup {
+    return [this.firstFormGroup, this.secondFormGroup, this.thirdFormGroup][
+      this.step()
+    ];
+  }
+
+  next(): void {
+    if (this.currentGroup.valid) {
+      this.step.update((step) => Math.min(step + 1, this.steps.length - 1));
+    } else {
+      this.currentGroup.markAllAsTouched();
+    }
+  }
+
+  previous(): void {
+    this.step.update((step) => Math.max(step - 1, 0));
+  }
+
+  /** Enter moves to the next step, and only registers from the last one. */
+  submit(): void {
+    if (this.step() < this.steps.length - 1) {
+      this.next();
+    } else {
+      this.registerUser();
+    }
+  }
+
+  choose(name: 'gender' | 'genderSearch', value: string): void {
+    this.secondFormGroup.get(name)?.setValue(value);
+  }
+
+  error(name: string, label: string): string | undefined {
+    return fieldError(this.currentGroup.get(name), label);
   }
 }

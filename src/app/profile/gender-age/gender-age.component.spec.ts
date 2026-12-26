@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Gender } from '../../core/enums/gender';
 import { User } from '../../core/interfaces/user';
 import { ConnectService } from '../../core/services/connect.service';
@@ -18,7 +17,6 @@ describe('GenderAgeComponent', () => {
     await TestBed.configureTestingModule({
       imports: [GenderAgeComponent],
       providers: [
-        provideNoopAnimations(),
         {
           provide: ConnectService,
           useValue: { connectedUser: signal(userFixture()) },
@@ -34,7 +32,16 @@ describe('GenderAgeComponent', () => {
   });
 
   it('offers every gender the application knows', () => {
-    expect(component.genders).toEqual(['Man', 'Woman', 'Other']);
+    expect(component.genders.map((gender) => gender.value)).toEqual([
+      'Man',
+      'Woman',
+      'Other',
+    ]);
+
+    component.choose('gender', Gender.OTHER);
+
+    expect(component.genderAgeForm.value.gender).toBe(Gender.OTHER);
+    expect(component.genderAgeForm.dirty).toBe(true);
   });
 
   it('opens on the criteria already saved', () => {

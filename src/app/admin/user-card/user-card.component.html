@@ -1,32 +1,21 @@
-<div
-  class="container"
-  title="More Info"
-  (click)="moreInfo()"
-  (keyup.enter)="moreInfo()"
-  tabindex="0"
->
-  @if (user().pictures && user().pictures!.length !== 0) {
-    <img [src]="user().pictures![0].content" [alt]="user().nickname" />
-  }
-  @if (!user().pictures || user().pictures!.length === 0) {
-    <img [src]="imagePath + 'No-Image.png'" [alt]="user().nickname" />
-  }
-  <div class="infos-container">
-    <span class="info">{{ user().email | description: 19 }}</span>
-    <div class="stats">
-      <div class="stat">
-        <span>{{ user().stats?.totalDislikes }}</span>
-        <i class="bx bxs-dislike"></i>
-      </div>
-      <div class="stat">
-        <span>{{ user().stats?.totalLikes }}</span>
-        <i class="bx bxs-like"></i>
-      </div>
-      <div class="stat">
-        <span>{{ user().stats?.totalMatches }}</span>
-        <i class="bx bxs-flame gold"></i>
-      </div>
-    </div>
-    <span class="info">{{ user().registeredDate! | customDate }}</span>
-  </div>
-</div>
+<button type="button" class="card" title="More Info" (click)="moreInfo()">
+  <img [src]="picture()" alt="" />
+  <span class="infos">
+    <strong>{{ user().email }}</strong>
+    <span class="stats">
+      <span
+        ><i class="bx bx-x" title="Dislikes"></i
+        >{{ user().stats?.totalDislikes }}</span
+      >
+      <span
+        ><i class="bx bxs-heart" title="Likes"></i
+        >{{ user().stats?.totalLikes }}</span
+      >
+      <span
+        ><i class="bx bxs-message-rounded" title="Matches"></i
+        >{{ user().stats?.totalMatches }}</span
+      >
+    </span>
+    <small>Joined {{ user().registeredDate! | customDate }}</small>
+  </span>
+</button>

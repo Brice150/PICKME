@@ -25,15 +25,17 @@ describe('ProfileService', () => {
 
   afterEach(() => httpController.verify());
 
-  it('sends the content of a new picture', () => {
-    const picture: Picture = { id: 1, content: 'base64', isMainPicture: true };
+  it('uploads a new picture as a file', () => {
+    const picture: Picture = { id: 1, isMainPicture: true };
     let received: Picture | undefined;
 
-    service.addPicture('base64').subscribe((response) => (received = response));
+    service
+      .addPicture(new Blob(['jpeg']))
+      .subscribe((response) => (received = response));
 
     const request = httpController.expectOne(`${apiUrl}/picture`);
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toBe('base64');
+    expect((request.request.body as FormData).has('file')).toBe(true);
     request.flush(picture);
     expect(received).toEqual(picture);
   });

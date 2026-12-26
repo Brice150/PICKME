@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,64 +13,74 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { ToastrService } from 'ngx-toastr';
-import { EMPTY, catchError, filter, startWith, switchMap } from 'rxjs';
+import { RouterLink } from '@angular/router';
+import { SpinnerComponent } from '@brice150/socle-ui/spinner';
+import { EMPTY, Subject, catchError, map, startWith, switchMap } from 'rxjs';
 import { Match } from '../core/interfaces/match';
 import { Message } from '../core/interfaces/message';
+import { DialogService } from '../core/services/dialog.service';
 import { MatchService } from '../core/services/match.service';
 import { NotificationService } from '../core/services/notification.service';
 import { SelectService } from '../core/services/select.service';
-import { ConfirmationDialogComponent } from '../shared/components/confirmation-dialog/confirmation-dialog.component';
-import { LoadingComponent } from '../shared/components/loading/loading.component';
-import { MoreInfoComponent } from '../shared/components/more-info/more-info.component';
+import { ToastService } from '../core/services/toast.service';
+import { pictureUrl } from '../core/utils/picture-url';
 import { MatchCardComponent } from './match-card/match-card.component';
 import { MessageComponent } from './message/message.component';
+
+export const MESSAGE_MAX_LENGTH = 500;
 
 @Component({
   selector: 'app-match',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgClass,
-    FormsModule,
+    ReactiveFormsModule,
+    RouterLink,
     MatchCardComponent,
     MessageComponent,
-    ReactiveFormsModule,
-    LoadingComponent,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
+    SpinnerComponent,
   ],
   templateUrl: './match.component.html',
   styleUrl: './match.component.css',
 })
 export class MatchComponent implements OnInit {
-  private readonly toastr = inject(ToastrService);
-  private readonly dialog = inject(MatDialog);
+  private readonly toast = inject(ToastService);
+  private readonly dialogService = inject(DialogService);
   private readonly fb = inject(FormBuilder);
   private readonly matchService = inject(MatchService);
   private readonly notificationService = inject(NotificationService);
   private readonly selectService = inject(SelectService);
   private readonly destroyRef = inject(DestroyRef);
 
-  messageForm!: FormGroup;
+  readonly maxLength = MESSAGE_MAX_LENGTH;
+  readonly icebreakers = [
+    'Hi! How is your week going?',
+    'I liked your profile 🙂',
+    'What do you do for fun?',
+  ];
+  readonly messageForm: FormGroup = this.fb.group({
+    content: [
+      '',
+      [
+        Validators.required,
+        Validators.maxLength(MESSAGE_MAX_LENGTH),
+        Validators.minLength(2),
+      ],
+    ],
+  });
+
   readonly search = signal('');
-  readonly isModifying = signal(false);
   readonly updatedMessage = signal<Message | undefined>(undefined);
+  readonly isModifying = computed(() => this.updatedMessage() !== undefined);
   readonly matches = signal<Match[]>([]);
   readonly loading = signal(true);
+  /** Messages of the open conversation, absent until they have been read. */
+  readonly messages = signal<Message[] | undefined>(undefined);
 
   readonly filteredMatches = computed(() => {
-    const search = this.search().toLocaleLowerCase();
+    const search = this.search().trim().toLocaleLowerCase();
     if (search === '') {
       return this.matches();
     }
@@ -79,36 +88,58 @@ export class MatchComponent implements OnInit {
       match.user.nickname.toLocaleLowerCase().includes(search),
     );
   });
+  /** The matches nobody has written to yet are put forward, apart from the conversations. */
+  readonly newMatches = computed(() =>
+    this.filteredMatches().filter((match) => !match.lastMessage),
+  );
+  readonly conversations = computed(() =>
+    this.filteredMatches().filter((match) => !!match.lastMessage),
+  );
 
   /**
    * The conversation being read, named by the profile it belongs to rather than held apart. The
    * list is republished on every signal from the server and on every message written: reading the
-   * conversation back from it keeps the two in step, and closes it on its own when the profile
+   * match back from it keeps the two in step, and closes it on its own when the profile
    * has unmatched in the meantime.
    */
-  private readonly selectedUserId = signal<number | undefined>(undefined);
+  readonly selectedUserId = signal<number | undefined>(undefined);
   readonly selectedMatch = computed(() =>
     this.matches().find(
       (match: Match) => match.user.id === this.selectedUserId(),
     ),
   );
+  readonly selectedPicture = computed(() =>
+    pictureUrl(this.selectedMatch()?.user.pictures?.[0], true),
+  );
 
-  previousMessages?: Message[];
-  // Absent as long as the selected conversation holds no message.
+  private readonly conversationRequests = new Subject<number>();
+  // Absent as long as no conversation is open.
   private readonly messagesContainer =
     viewChild<ElementRef<HTMLElement>>('messagesContainer');
 
   ngOnInit(): void {
-    this.messageForm = this.fb.group({
-      content: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(500),
-          Validators.minLength(2),
-        ],
-      ],
-    });
+    // Only the answer of the latest request is kept: a slow conversation must not replace the one
+    // opened after it.
+    this.conversationRequests
+      .pipe(
+        switchMap((userId) =>
+          this.matchService.getConversation(userId).pipe(
+            map((messages) => ({ userId, messages })),
+            catchError(() => EMPTY),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ userId, messages }) => {
+        if (userId !== this.selectedUserId()) {
+          return;
+        }
+        const grown = this.messages()?.length !== messages.length;
+        this.messages.set(messages);
+        if (grown) {
+          this.scrollDownSoon();
+        }
+      });
 
     // Read once on arrival, then again on every signal the server sends: a new message or a
     // profile that unmatched both raise one.
@@ -128,13 +159,50 @@ export class MatchComponent implements OnInit {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe({
-        next: (matches: Match[]) => {
-          this.matches.set(matches);
-          this.loading.set(false);
-          this.scrollDownOnNewMessages();
-        },
+      .subscribe((matches: Match[]) => {
+        this.matches.set(matches);
+        this.loading.set(false);
+        const selected = this.selectedMatch();
+        if (selected) {
+          this.conversationRequests.next(selected.user.id!);
+        }
       });
+  }
+
+  selectMatch(match: Match): void {
+    this.unModifyMessage();
+    this.selectedUserId.set(match.user.id);
+    this.messages.set(undefined);
+    this.conversationRequests.next(match.user.id!);
+  }
+
+  back(): void {
+    this.unModifyMessage();
+    this.selectedUserId.set(undefined);
+    this.messages.set(undefined);
+  }
+
+  moreInfo(): void {
+    const match = this.selectedMatch();
+    if (!match) {
+      return;
+    }
+    this.dialogService
+      .openProfile({ user: match.user, mode: 'match' })
+      .subscribe((action) => {
+        if (action === 'dislike') {
+          this.confirmDislike();
+        }
+      });
+  }
+
+  confirmDislike(): void {
+    const nickname = this.selectedMatch()?.user.nickname;
+    this.dialogService.confirm(`unmatch ${nickname}`).subscribe((confirmed) => {
+      if (confirmed) {
+        this.dislike();
+      }
+    });
   }
 
   dislike(): void {
@@ -149,48 +217,18 @@ export class MatchComponent implements OnInit {
             (match: Match) => match.user.id !== selectedMatch.user.id,
           ),
         );
-        this.selectedUserId.set(undefined);
-        this.previousMessages = undefined;
-        this.toastr.success(
+        this.back();
+        this.toast.success(
           'You have disliked ' + selectedMatch.user.nickname,
           'Disliked ' + selectedMatch.user.nickname,
-          {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom',
-          },
         );
       },
     });
   }
 
-  selectMatch(match: Match): void {
-    this.selectedUserId.set(match.user.id);
-    this.previousMessages = match.messages;
-    setTimeout(() => {
-      this.scrollDown();
-    });
-  }
-
-  moreInfo(): void {
-    const dialogRef = this.dialog.open(MoreInfoComponent, {
-      data: {
-        user: this.selectedMatch()!.user,
-        adminMode: false,
-        matchMode: true,
-      },
-    });
-
-    dialogRef
-      .afterClosed()
-      .pipe(filter((res: boolean) => res))
-      .subscribe(() => {
-        this.dislike();
-      });
-  }
-
-  back(): void {
-    this.selectedUserId.set(undefined);
-    this.previousMessages = undefined;
+  useIcebreaker(text: string): void {
+    this.messageForm.setValue({ content: text });
+    this.messageForm.markAsDirty();
   }
 
   modifyMessage(message: Message): void {
@@ -199,52 +237,48 @@ export class MatchComponent implements OnInit {
       message.content
     ) {
       this.updatedMessage.set(message);
-      this.isModifying.set(true);
+      this.messageForm.reset({ content: message.content });
     }
   }
 
   unModifyMessage(): void {
-    this.messageForm.get('content')?.reset();
-    this.messageForm.get('content')?.setErrors(null);
-    this.messageForm.markAsPristine();
     this.updatedMessage.set(undefined);
-    this.isModifying.set(false);
+    this.messageForm.reset({ content: '' });
+  }
+
+  /** Enter sends, Shift and Enter goes to the next line. */
+  onEnter(event: Event): void {
+    if ((event as KeyboardEvent).shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    this.submit();
+  }
+
+  submit(): void {
+    if (this.messageForm.invalid) {
+      return;
+    }
+    if (this.isModifying()) {
+      this.updateMessage(this.messageForm.value);
+    } else {
+      this.sendMessage(this.messageForm.value);
+    }
   }
 
   sendMessage(message: Message): void {
-    message.fkReceiver = this.selectedMatch()?.user.id;
+    const receiver = this.selectedMatch()?.user.id;
+    message.fkReceiver = receiver;
     this.matchService.addMessage(message).subscribe({
       next: (newMessage: Message) => {
-        // The conversation is read back here rather than before the request: the server may have
-        // signalled a refresh while the message travelled, and appending to the conversation as
-        // it was would drop whatever arrived in the meantime, the profile unmatching included.
-        const selectedMatch = this.selectedMatch();
-        if (!selectedMatch) {
-          return;
+        this.publishPreview(receiver, newMessage);
+        // The user may have opened another conversation while the message travelled.
+        if (this.selectedUserId() === receiver) {
+          this.messages.update((messages) => [...(messages ?? []), newMessage]);
+          this.unModifyMessage();
+          this.scrollDownSoon();
         }
-        // The conversation is republished with its new message, then moved back to the top of the
-        // list, where the most recent exchange belongs.
-        const updated: Match = {
-          ...selectedMatch,
-          messages: [...selectedMatch.messages, newMessage],
-        };
-        this.matches.update((matches: Match[]) => [
-          updated,
-          ...matches.filter(
-            (match: Match) => match.user.id !== updated.user.id,
-          ),
-        ]);
-        this.previousMessages = updated.messages;
-        this.unModifyMessage();
-        setTimeout(() => {
-          this.scrollDown();
-        });
-      },
-      complete: () => {
-        this.toastr.success('You have sent a message', 'Message Sent', {
-          positionClass: 'toast-bottom-center',
-          toastClass: 'ngx-toastr custom',
-        });
+        this.toast.success('You have sent a message', 'Message Sent');
       },
     });
   }
@@ -258,16 +292,7 @@ export class MatchComponent implements OnInit {
       next: (updatedMessage: Message) => {
         this.replaceMessage(edited.id, updatedMessage.content);
         this.unModifyMessage();
-      },
-      complete: () => {
-        this.toastr.success(
-          'You have updated your message',
-          'Message Updated',
-          {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom',
-          },
-        );
+        this.toast.success('You have updated your message', 'Message Updated');
       },
     });
   }
@@ -278,44 +303,27 @@ export class MatchComponent implements OnInit {
         // A deleted message keeps its place in the conversation, emptied of its content.
         this.replaceMessage(messageToDelete.id, undefined);
         this.unModifyMessage();
-      },
-      complete: () => {
-        this.toastr.success(
-          'You have deleted your message',
-          'Message Deleted',
-          {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom',
-          },
-        );
+        this.toast.success('You have deleted your message', 'Message Deleted');
       },
     });
   }
 
   openDialog(): void {
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: 'delete your message',
+    const message = this.updatedMessage();
+    this.dialogService.confirm('delete your message').subscribe((confirmed) => {
+      if (confirmed && message) {
+        this.deleteMessage(message);
+      }
     });
-
-    dialogRef
-      .afterClosed()
-      .pipe(filter((res: boolean) => res))
-      .subscribe(() => {
-        this.deleteMessage(this.updatedMessage()!);
-      });
   }
 
-  getPreview(match: Match): string | undefined {
-    if (!match.messages || match.messages.length === 0) {
-      return undefined;
-    }
-    const messagesWithContent = match.messages.filter(
-      (message) => message.content,
+  /** Tells whether a message opens a new day, which the conversation announces. */
+  startsDay(messages: Message[], index: number): boolean {
+    return (
+      index === 0 ||
+      new Date(messages[index - 1].date).toDateString() !==
+        new Date(messages[index].date).toDateString()
     );
-    if (messagesWithContent.length === 0) {
-      return 'Message deleted';
-    }
-    return messagesWithContent[messagesWithContent.length - 1].content;
   }
 
   scrollDown(): void {
@@ -325,35 +333,35 @@ export class MatchComponent implements OnInit {
     }
   }
 
-  /** Republishes one message of the open conversation, and the list that carries it. */
-  private replaceMessage(messageId: number, content: string | undefined): void {
-    const selectedUserId = this.selectedUserId();
-    this.matches.update((matches: Match[]) =>
-      matches.map((match: Match) =>
-        match.user.id !== selectedUserId
-          ? match
-          : {
-              ...match,
-              messages: match.messages.map((message: Message) =>
-                message.id === messageId ? { ...message, content } : message,
-              ),
-            },
-      ),
-    );
+  private scrollDownSoon(): void {
+    setTimeout(() => this.scrollDown());
   }
 
-  /** Follows the conversation down when the server has brought new messages to it. */
-  private scrollDownOnNewMessages(): void {
-    const selectedMatch = this.selectedMatch();
-    if (!selectedMatch) {
-      this.previousMessages = undefined;
-      return;
-    }
-    if (this.previousMessages?.length !== selectedMatch.messages.length) {
-      this.previousMessages = selectedMatch.messages;
-      setTimeout(() => {
-        this.scrollDown();
-      });
-    }
+  /** Moves a conversation back to the top of the list, where the latest exchange belongs. */
+  private publishPreview(userId: number | undefined, message: Message): void {
+    this.matches.update((matches) => {
+      const match = matches.find((other) => other.user.id === userId);
+      return match
+        ? [
+            { ...match, lastMessage: message },
+            ...matches.filter((other) => other !== match),
+          ]
+        : matches;
+    });
+  }
+
+  private replaceMessage(messageId: number, content: string | undefined): void {
+    this.messages.update((messages) =>
+      messages?.map((message) =>
+        message.id === messageId ? { ...message, content } : message,
+      ),
+    );
+    this.matches.update((matches) =>
+      matches.map((match) =>
+        match.lastMessage?.id !== messageId
+          ? match
+          : { ...match, lastMessage: { ...match.lastMessage, content } },
+      ),
+    );
   }
 }

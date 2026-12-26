@@ -1,13 +1,8 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
+import { ToastService } from '../services/toast.service';
 import { catchError, throwError } from 'rxjs';
 import { ConnectService } from '../services/connect.service';
-
-const TOAST_OPTIONS = {
-  positionClass: 'toast-bottom-center',
-  toastClass: 'ngx-toastr custom error',
-};
 
 /**
  * Tells whether the failure means the account no longer exists: the menu polls the notifications
@@ -30,7 +25,7 @@ function isAccountGone(error: HttpErrorResponse): boolean {
  * The login call is left alone: the connection screen animates its own error.
  */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
-  const toastr = inject(ToastrService);
+  const toast = inject(ToastService);
   const connectService = inject(ConnectService);
 
   if (req.url.includes('/login')) {
@@ -40,25 +35,20 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.url?.includes('/registration')) {
-        toastr.error(error.error, 'Error', TOAST_OPTIONS);
+        toast.error(error.error, 'Error');
       } else if (error.status === 401) {
         connectService.logout();
-        toastr.error('Please login again', 'Unauthorized', TOAST_OPTIONS);
+        toast.error('Please login again', 'Unauthorized');
       } else if (isAccountGone(error)) {
         connectService.logout();
-        toastr.error(
+        toast.error(
           'Your account has been deleted by an admin',
           'Account Deleted',
-          TOAST_OPTIONS,
         );
       } else if (error.status === 403) {
-        toastr.error(
-          'You are not allowed to do this action',
-          'Forbidden',
-          TOAST_OPTIONS,
-        );
+        toast.error('You are not allowed to do this action', 'Forbidden');
       } else {
-        toastr.error(error.message, 'Error', TOAST_OPTIONS);
+        toast.error(error.message, 'Error');
       }
       return throwError(() => error);
     }),

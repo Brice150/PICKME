@@ -62,4 +62,23 @@ test.describe('selection', () => {
 
     await expect(page.getByText('No user to show')).toBeVisible();
   });
+
+  test('likes the profile swiped to the right', async ({ page }) => {
+    await page.route(`${API}/like/2`, (route) =>
+      route.fulfill({ status: 201, contentType: 'text/plain', body: '' }),
+    );
+    await page.goto('/select');
+    const card = page.locator('app-card').first();
+    await expect(card).toContainText('Alice');
+    const box = (await card.boundingBox())!;
+    const y = box.y + box.height / 3;
+
+    await page.mouse.move(box.x + box.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 200, y, { steps: 5 });
+    await page.mouse.up();
+
+    await expect(page.getByText('Liked Alice').first()).toBeVisible();
+    await expect(page.locator('app-card')).toHaveCount(1);
+  });
 });

@@ -1,14 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { connectedUser, stubApi } from './api-stub';
 
 const API = 'http://localhost:5000';
-
-/** Opens the panel of a section and returns its component, the titles repeating from one to another. */
-async function openSection(page: Page, title: string, selector: string) {
-  // The header of the panel comes first in the document, before anything it may repeat inside.
-  await page.getByText(title, { exact: true }).first().click();
-  return page.locator(selector);
-}
 
 test.describe('profile', () => {
   test.beforeEach(async ({ page }) => {
@@ -18,7 +11,7 @@ test.describe('profile', () => {
   test('opens on the account of the connected user', async ({ page }) => {
     await page.goto('/profile');
 
-    const mainInfos = await openSection(page, 'Main Infos', 'app-main-infos');
+    const mainInfos = page.locator('app-main-infos');
 
     await expect(mainInfos.getByLabel('Nickname')).toHaveValue('Moi');
     await expect(mainInfos.getByLabel('Job')).toHaveValue('Architecte');
@@ -38,7 +31,7 @@ test.describe('profile', () => {
     });
 
     await page.goto('/profile');
-    const mainInfos = await openSection(page, 'Main Infos', 'app-main-infos');
+    const mainInfos = page.locator('app-main-infos');
     await mainInfos.getByLabel('Nickname').fill('Alicia');
     await mainInfos.getByTitle('Update', { exact: true }).click();
 
@@ -51,7 +44,7 @@ test.describe('profile', () => {
   }) => {
     await page.goto('/profile');
 
-    const mainInfos = await openSection(page, 'Main Infos', 'app-main-infos');
+    const mainInfos = page.locator('app-main-infos');
     await mainInfos.getByLabel('Nickname').fill('Alicia');
     await mainInfos.getByTitle('Cancel', { exact: true }).click();
 
@@ -73,19 +66,46 @@ test.describe('profile', () => {
     });
 
     await page.goto('/profile');
-    // The header of the panel carries the button role too, so the click is scoped to the section.
-    const section = await openSection(
-      page,
-      'Delete Account',
-      'app-delete-account',
-    );
-    await section.getByRole('button').click();
+    await page.locator('app-delete-account').getByRole('button').click();
 
     await expect(
       page.getByText(/Are you sure you want to delete your account/),
     ).toBeVisible();
-    await page.getByTitle('No').click();
+    await page.getByTitle('No', { exact: true }).click();
 
     expect(deleted).toBe(false);
+  });
+
+  test('saves a way of life in one tap', async ({ page }) => {
+    await page.goto('/profile');
+
+    await page.getByRole('button', { name: 'Never smokes' }).click();
+
+    await expect(page.getByText('Preferences Updated').first()).toBeVisible();
+  });
+
+  test('uploads a picture as a file', async ({ page }) => {
+    let contentType: string | undefined;
+    await page.route(`${API}/picture`, (route) => {
+      contentType = route.request().headers()['content-type'];
+      return route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 1, isMainPicture: true }),
+      });
+    });
+    await page.goto('/profile');
+
+    await page.getByLabel('Choose pictures').setInputFiles({
+      name: 'photo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+
+    await expect(page.getByText('Picture Added').first()).toBeVisible();
+    expect(contentType).toContain('multipart/form-data');
   });
 });

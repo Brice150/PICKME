@@ -65,5 +65,7 @@ if (src?.set && src.get) {
 /** Aucun pixel n'est peint : le contexte ne sert qu'à laisser passer le redimensionnement. */
 HTMLCanvasElement.prototype.getContext = (() => ({
   drawImage: ignore,
+  fillRect: ignore,
 })) as unknown as HTMLCanvasElement['getContext'];
-HTMLCanvasElement.prototype.toDataURL = (): string => 'data:image/jpeg;base64,';
+HTMLCanvasElement.prototype.toBlob = (callback: BlobCallback): void =>
+  callback(new Blob(['jpeg'], { type: 'image/jpeg' }));

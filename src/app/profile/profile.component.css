@@ -1,40 +1,98 @@
-.container {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.hero img {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--brand-gradient);
+  object-fit: cover;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+h1 span {
+  font-weight: 400;
+}
+
+.who p {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+}
+
+.completion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-subtle);
+  font-size: var(--font-size-meta);
+}
+
+progress {
   width: 100%;
-  max-width: 700px;
+  height: 8px;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius-pill);
+  appearance: none;
+  background-color: var(--surface-track);
 }
 
-::ng-deep .container .mat-expansion-panel {
-  background-color: var(--glass-background);
-  backdrop-filter: blur(2px);
+progress::-webkit-progress-bar {
+  background-color: var(--surface-track);
 }
 
-::ng-deep .mat-expansion-panel-body {
-  max-height: 550px;
-  overflow-y: scroll;
+progress::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: var(--brand-gradient);
 }
 
-::ng-deep .mat-expansion-panel-header.mat-expanded {
-  backdrop-filter: blur(2px);
-  background-color: var(--glass-background);
+progress::-moz-progress-bar {
+  background: var(--brand-gradient);
 }
 
-::ng-deep .mat-expansion-panel-header.mat-expanded:hover,
-.mat-expansion-panel-header.mat-expanded:focus {
-  backdrop-filter: none;
-}
-
-.container mat-panel-title i {
-  font-size: 35px;
-  color: var(--primary);
-  margin-right: 10px;
-}
-
-.container mat-panel-title span {
+h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
   font-size: 17px;
-  font-weight: 700;
+}
+
+h2 i {
   color: var(--primary);
+  font-size: 20px;
+}
+
+.danger h2 i {
+  color: var(--danger);
+}
+
+.foot {
+  text-align: center;
+}
+
+.foot a {
+  color: var(--text-subtle);
 }

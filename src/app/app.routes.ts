@@ -40,5 +40,12 @@ export const routes: Routes = [
       import('./admin/admin.component').then((m) => m.AdminComponent),
     canActivate: [adminGuard],
   },
+  {
+    path: 'changelog',
+    loadComponent: () =>
+      import('./changelog/changelog.component').then(
+        (m) => m.ChangelogComponent,
+      ),
+  },
   { path: '**', redirectTo: 'select', pathMatch: 'full' },
 ];

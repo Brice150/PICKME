@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { AlcoholDrinking } from '../../core/enums/alcohol-drinking';
 import { ConnectService } from '../../core/services/connect.service';
 import { userFixture } from '../../core/testing/user.fixture';
@@ -15,7 +14,6 @@ describe('PreferencesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PreferencesComponent],
       providers: [
-        provideNoopAnimations(),
         {
           provide: ConnectService,
           useValue: { connectedUser: signal(userFixture()) },
@@ -30,12 +28,11 @@ describe('PreferencesComponent', () => {
     component.updateEvent.subscribe((message) => updates.push(message));
   });
 
-  it('walks the user through the eight questions, one at a time', () => {
+  it('lists the eight questions at once', () => {
     expect(component.preferences.length).toBe(8);
-    expect(component.currentPreferenceIndex()).toBe(0);
     expect(
       fixture.nativeElement.querySelectorAll('app-preference').length,
-    ).toBe(1);
+    ).toBe(8);
   });
 
   it('offers every answer of the question it displays', () => {
@@ -45,22 +42,6 @@ describe('PreferencesComponent', () => {
       AlcoholDrinking.MAYBE,
       AlcoholDrinking.YES,
     ]);
-  });
-
-  it('moves to the question the paginator asks for', () => {
-    component.handlePageEvent(3);
-
-    expect(component.currentPreferenceIndex()).toBe(3);
-  });
-
-  it('drops the pending answer when the user moves to another question', () => {
-    component.preference()!.select(AlcoholDrinking.YES, 'alcoholDrinking');
-    component.preference()!.preferenceForm.markAsDirty();
-    const previousQuestion = component.preference()!;
-
-    component.handlePageEvent(1);
-
-    expect(previousQuestion.preferenceForm.pristine).toBe(true);
   });
 
   it('asks for a save when an answer is confirmed', () => {

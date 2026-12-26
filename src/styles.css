@@ -1,80 +1,312 @@
+@import '@brice150/socle-ui/styles/tokens.css';
+@import '@brice150/socle-ui/styles/base.css';
+@import '@brice150/socle-ui/styles/primitives.css';
+
 :root {
-  --background: linear-gradient(225deg, #ff3cac 0%, #784ba0 50%, #2b86c5 100%);
-  --glass-background: rgba(0, 0, 0, 0.5);
-  --primary: white;
-  --secondary: black;
-  --liked: gold;
-  --error: red;
-  --disabled: grey;
-
-  /* Swiper JS */
-  --swiper-preloader-color: var(--primary);
-  --swiper-navigation-color: var(--primary);
-  --swiper-pagination-color: var(--primary);
-
-  /* Angular Material */
-  --mat-stepper-container-color: transparent;
-  --mat-stepper-header-selected-state-label-text-color: var(--primary);
-  --mat-stepper-header-selected-state-icon-background-color: var(--primary);
-  --mat-stepper-header-selected-state-icon-foreground-color: var(--secondary);
-  --mat-stepper-header-label-text-color: var(--secondary);
-  --mat-stepper-line-color: var(--primary);
-  --mat-stepper-header-edit-state-icon-background-color: var(--primary);
-  --mat-stepper-header-edit-state-icon-foreground-color: var(--secondary);
-  --mat-stepper-header-done-state-icon-background-color: var(--primary);
-  --mat-stepper-header-done-state-icon-foreground-color: var(--secondary);
-  --mat-form-field-filled-disabled-container-color: transparent;
-  --mat-form-field-filled-disabled-input-text-color: var(--primary);
-  --mat-slider-inactive-track-color: var(--secondary);
-  --mat-slider-active-track-color: var(--primary);
-  --mat-slider-handle-color: var(--primary);
-  --mat-slider-focus-handle-color: var(--primary);
-  --mat-slider-focus-state-layer-color: rgba(185, 185, 185, 0.2);
-  --mat-expansion-container-background-color: transparent;
-  --mat-expansion-container-shape: 20px;
-  --mat-checkbox-selected-checkmark-color: var(--secondary);
-  --mat-checkbox-selected-icon-color: var(--primary);
-  --mat-checkbox-selected-focus-icon-color: var(--primary);
-  --mat-checkbox-selected-pressed-icon-color: var(--primary);
-  --mat-checkbox-selected-hover-icon-color: var(--primary);
-  --mat-checkbox-selected-focus-state-layer-color: var(--primary);
-  --mat-checkbox-selected-pressed-state-layer-color: var(--primary);
-  --mat-form-field-filled-container-color: var(--glass-background);
-  --mat-form-field-filled-label-text-color: var(--primary);
-  --mat-form-field-filled-hover-label-text-color: var(--primary);
-  --mat-form-field-filled-input-text-color: var(--primary);
-  --mat-datepicker-toggle-icon-color: var(--primary);
-}
-
-html,
-body {
-  height: 100vh;
-  height: 100dvh;
+  --primary: #e0307a;
+  --secondary: light-dark(#7c3aed, #a78bfa);
+  --brand-gradient: linear-gradient(
+    135deg,
+    #ff3cac 0%,
+    #9b4fb8 55%,
+    #2b86c5 100%
+  );
+  --gold: light-dark(#b7791f, #f6c453);
+  --header-height: 64px;
+  --tabbar-height: 62px;
 }
 
 body {
-  margin: 0;
-  padding: 0;
+  background-image:
+    radial-gradient(
+      60rem 30rem at 100% -10%,
+      color-mix(in srgb, #ff3cac 12%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      50rem 30rem at -10% 110%,
+      color-mix(in srgb, #2b86c5 14%, transparent),
+      transparent
+    );
+  background-attachment: fixed;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  background: var(--background);
-  color: var(--primary);
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
 
-::-webkit-scrollbar {
-  display: none;
+img {
+  max-width: 100%;
 }
 
-.toast-container .ngx-toastr.custom {
-  box-shadow: none;
-  border-radius: 10px;
-  background-color: var(--glass-background);
+/* Layout */
+
+.page {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
 }
 
-.toast-container .ngx-toastr.custom.gold {
-  background-color: goldenrod;
+.page-narrow {
+  width: min(100%, 720px);
 }
 
-.toast-container .ngx-toastr.custom.error {
-  background-color: var(--error);
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.page-head h1,
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-page);
+  line-height: 1.15;
+}
+
+.page-head p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+}
+
+.brand-text {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Buttons */
+
+button.ui-btn,
+a.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-target);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ui-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-btn.btn-brand {
+  border-color: transparent;
+  background: var(--brand-gradient) border-box;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background-color: var(--surface-track);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.badge {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Forms */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+}
+
+.field > label,
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.control:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+.control > i {
+  color: var(--text-subtle);
+  font-size: 18px;
+}
+
+.control input,
+.control select,
+.control textarea {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  /* Below 16px, iOS zooms the page on focus. */
+  font-size: 16px;
+}
+
+.control textarea {
+  padding: var(--space-3) 0;
+  resize: vertical;
+}
+
+.control option {
+  background-color: var(--surface);
+}
+
+.field.is-invalid .control {
+  border-color: var(--danger);
+}
+
+.field-error {
+  color: var(--danger-strong);
+  font-size: var(--font-size-meta);
+}
+
+.field-hint {
+  color: var(--text-subtle);
+  font-size: var(--font-size-meta);
+  text-align: right;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Surfaces */
+
+.panel {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-track);
+  font-size: 13px;
+}
+
+.loading-zone {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+/* Dialogs */
+
+.dialog-panel {
+  width: min(94vw, 440px);
+  max-height: 92dvh;
+  overflow: auto;
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+  animation: pop var(--motion-base) ease;
+}
+
+.dialog-panel > * {
+  width: 100%;
+}
+
+.cdk-overlay-dark-backdrop {
+  background: var(--scrim);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Room for the tab bar under the content of a connected user. */
+  app-root:has(ui-tab-bar) main {
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  }
+}
+
+/* The notices stay above the tab bar. */
+@media (max-width: 760px) {
+  [data-sonner-toaster][data-y-position='bottom'] {
+    bottom: calc(
+      var(--tabbar-height) + env(safe-area-inset-bottom) + 12px
+    ) !important;
+  }
 }

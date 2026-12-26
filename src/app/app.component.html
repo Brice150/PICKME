@@ -1,2 +1,6 @@
+<ui-skip-link target="content" label="Skip to content" />
 <app-nav></app-nav>
-<router-outlet />
+<main id="content" tabindex="-1">
+  <router-outlet />
+</main>
+<ngx-sonner-toaster position="bottom-right" richColors closeButton />

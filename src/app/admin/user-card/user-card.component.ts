@@ -1,42 +1,46 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   output,
 } from '@angular/core';
 import { User } from '../../core/interfaces/user';
-import { environment } from '../../../environments/environment';
-import { MoreInfoComponent } from '../../shared/components/more-info/more-info.component';
-import { MatDialog } from '@angular/material/dialog';
-import { filter } from 'rxjs';
+import { DialogService } from '../../core/services/dialog.service';
+import { pictureUrl } from '../../core/utils/picture-url';
 import { CustomDatePipe } from '../../shared/pipes/custom-date.pipe';
-import { DescriptionPipe } from '../../shared/pipes/description.pipe';
 
 @Component({
   selector: 'app-user-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CustomDatePipe, DescriptionPipe],
+  imports: [CustomDatePipe],
   templateUrl: './user-card.component.html',
   styleUrl: './user-card.component.css',
 })
 export class UserCardComponent {
-  private readonly dialog = inject(MatDialog);
+  private readonly dialogService = inject(DialogService);
 
-  imagePath: string = environment.imagePath;
   readonly user = input.required<User>();
   readonly deleteEvent = output<void>();
 
-  moreInfo(): void {
-    const dialogRef = this.dialog.open(MoreInfoComponent, {
-      data: { user: this.user(), adminMode: true, matchMode: false },
-    });
+  readonly picture = computed(() =>
+    pictureUrl(this.user().pictures?.[0], true),
+  );
 
-    dialogRef
-      .afterClosed()
-      .pipe(filter((res: boolean) => res))
-      .subscribe(() => {
-        this.deleteEvent.emit();
+  moreInfo(): void {
+    this.dialogService
+      .openProfile({ user: this.user(), mode: 'admin' })
+      .subscribe((action) => {
+        if (action === 'delete') {
+          this.dialogService
+            .confirm('delete this user')
+            .subscribe((confirmed) => {
+              if (confirmed) {
+                this.deleteEvent.emit();
+              }
+            });
+        }
       });
   }
 }

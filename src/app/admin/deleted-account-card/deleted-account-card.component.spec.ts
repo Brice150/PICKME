@@ -31,13 +31,6 @@ describe('DeletedAccountCardComponent', () => {
     render();
 
     expect(fixture.nativeElement.textContent).toContain('alice@pickme.com');
-    expect(fixture.nativeElement.querySelector('img').alt).toBe('Alice');
-  });
-
-  it('truncates an email too long for the card', () => {
-    render({ email: 'a-very-long-address@pickme.com' });
-
-    expect(fixture.nativeElement.textContent).toContain('a-very-long-addr...');
   });
 
   it('displays the statistics the account left behind', () => {
@@ -52,7 +45,7 @@ describe('DeletedAccountCardComponent', () => {
   it('says who closed the account and when', () => {
     render({ deletedBy: 'Admin' });
 
-    expect(fixture.nativeElement.querySelector('.container').title).toBe(
+    expect(fixture.nativeElement.querySelector('.card').title).toBe(
       'Deleted By Admin',
     );
     expect(fixture.nativeElement.textContent).toContain('09/03/2024');

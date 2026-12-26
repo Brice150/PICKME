@@ -1,9 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { provideToastr } from 'ngx-toastr';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
@@ -13,11 +11,9 @@ describe('AppComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
-        provideNoopAnimations(),
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideToastr(),
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(AppComponent);

@@ -1,59 +1,96 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
+import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 import { Gender } from '../core/enums/gender';
+import { User } from '../core/interfaces/user';
 import { ConnectService } from '../core/services/connect.service';
-import { MatchDemoComponent } from './match-demo/match-demo.component';
-import { PaginatorDemoComponent } from './paginator-demo/paginator-demo.component';
-import { ProfileDemoComponent } from './profile-demo/profile-demo.component';
-import { SelectDemoComponent } from './select-demo/select-demo.component';
-import { StartDemoComponent } from './start-demo/start-demo.component';
+import { ToastService } from '../core/services/toast.service';
 
+/** The tour a new account goes through before its first profile. */
 @Component({
   selector: 'app-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ProfileDemoComponent,
-    SelectDemoComponent,
-    MatchDemoComponent,
-    StartDemoComponent,
-    PaginatorDemoComponent,
-  ],
   templateUrl: './demo.component.html',
   styleUrl: './demo.component.css',
 })
-export class DemoComponent implements OnInit {
+export class DemoComponent {
   private readonly connectService = inject(ConnectService);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
-  readonly demos: string[] = ['profile', 'select', 'match', 'start'];
-  animationDirection: 'previous' | 'next' = 'next';
+  readonly steps = [
+    {
+      icon: 'bx bx-images',
+      title: 'Build your profile',
+      text: 'Add up to 6 pictures, a few words and your way of life: a complete profile gets more matches.',
+      folder: 'profile',
+      picture: 'Picture1.webp',
+    },
+    {
+      icon: 'bx bx-compass',
+      title: 'Swipe',
+      text: 'Drag a card right to like, left to pass. A "Likes you" badge means this person already liked you: like back to match!',
+      folder: 'select',
+      picture: 'Picture2.webp',
+    },
+    {
+      icon: 'bx bx-message-rounded-dots',
+      title: 'Chat',
+      text: 'Once you match, write to each other. Messages arrive live, and the bell tells you about them from any page.',
+      folder: 'select',
+      picture: 'Picture1.webp',
+    },
+  ];
+
   readonly currentIndex = signal(0);
-  readonly userGender = signal<Gender>(Gender.MAN);
-  readonly userGenderSearch = signal<Gender>(Gender.WOMAN);
+  readonly current = computed(() => this.steps[this.currentIndex()]);
+  readonly isLast = computed(
+    () => this.currentIndex() === this.steps.length - 1,
+  );
 
-  ngOnInit(): void {
-    const registeredUser = this.connectService.registeredUser();
-    if (registeredUser) {
-      this.userGender.set(registeredUser.genderAge.gender);
-      this.userGenderSearch.set(registeredUser.genderAge.genderSearch);
-    }
-  }
+  /** The profile step shows the user their own side, the others the one they look for. */
+  readonly picture = computed(() => {
+    const genderAge = this.connectService.registeredUser()?.genderAge;
+    const step = this.current();
+    const gender =
+      step.folder === 'profile'
+        ? (genderAge?.gender ?? Gender.MAN)
+        : (genderAge?.genderSearch ?? Gender.WOMAN);
+    const side = gender === Gender.WOMAN ? 'woman' : 'man';
+    return `${environment.imagePath}${side}-${step.folder}-demo/${step.picture}`;
+  });
 
   previous(): void {
-    if (this.currentIndex() > 0) {
-      this.animationDirection = 'previous';
-      this.currentIndex.update((index: number) => index - 1);
-    }
+    this.currentIndex.update((index) => Math.max(0, index - 1));
   }
 
   next(): void {
-    if (this.currentIndex() < this.demos.length - 1) {
-      this.animationDirection = 'next';
-      this.currentIndex.update((index: number) => index + 1);
+    this.currentIndex.update((index) =>
+      Math.min(this.steps.length - 1, index + 1),
+    );
+  }
+
+  startNow(): void {
+    const registeredUser = this.connectService.registeredUser();
+    if (registeredUser) {
+      this.loginUser(registeredUser);
+    } else {
+      this.router.navigate(['/']);
     }
+  }
+
+  private loginUser(user: User): void {
+    this.connectService.login(user).subscribe({
+      next: () => {
+        this.router.navigate(['/profile']);
+        this.toast.celebrate('You are logged in !', 'Logged In');
+      },
+    });
   }
 }

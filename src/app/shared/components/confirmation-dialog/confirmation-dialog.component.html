@@ -1,21 +1,17 @@
-<div mat-dialog-content class="container">
-  <h1>Are you sure you want to {{ action }} ?</h1>
-  <div class="button-container">
-    <a
-      class="button"
-      title="No"
-      (click)="cancel()"
-      (keyup.enter)="cancel()"
-      tabindex="0"
-      >NO</a
-    >
-    <a
-      class="button"
+<div class="confirm">
+  <span class="icon"><i class="bx bx-error" aria-hidden="true"></i></span>
+  <h2>Are you sure you want to {{ action }}?</h2>
+  <div class="actions">
+    <button type="button" class="ui-btn" title="No" (click)="cancel()">
+      No, keep it
+    </button>
+    <button
+      type="button"
+      class="ui-btn ui-btn-danger"
       title="Yes"
       (click)="confirm()"
-      (keyup.enter)="confirm()"
-      tabindex="0"
-      >YES</a
     >
+      Yes
+    </button>
   </div>
 </div>
