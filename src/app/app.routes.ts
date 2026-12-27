@@ -37,7 +37,7 @@ export const routes: Routes = [
     title: 'Sign in | PickMe',
     loadComponent: () =>
       import('./connect/connect.component').then((m) => m.ConnectComponent),
-    canActivate: [accountsGuard, noUserGuard],
+    canActivate: [noUserGuard],
   },
   {
     path: 'tour',

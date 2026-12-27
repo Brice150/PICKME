@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { ACCOUNTS_ENABLED } from '../../core/guards/accounts.guard';
 
 /** Navigation of the pages read without an account. */
 @Component({
@@ -10,6 +9,4 @@ import { ACCOUNTS_ENABLED } from '../../core/guards/accounts.guard';
   templateUrl: './public-header.component.html',
   styleUrl: './public-header.component.css',
 })
-export class PublicHeaderComponent {
-  readonly accountsEnabled = inject(ACCOUNTS_ENABLED);
-}
+export class PublicHeaderComponent {}

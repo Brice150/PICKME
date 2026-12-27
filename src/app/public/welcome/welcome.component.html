@@ -28,6 +28,9 @@
         </a>
       }
     </div>
+    @if (!accountsEnabled) {
+      <p class="closed-note">Sign-ups are closed for now.</p>
+    }
   </div>
   <div class="collage" aria-hidden="true">
     <img [src]="imagePath + 'woman-select-demo/Picture1.webp'" alt="" />

@@ -7,9 +7,5 @@
     <a routerLink="/demo" routerLinkActive="active">Demo</a>
     <a routerLink="/changelog" routerLinkActive="active" class="wide">News</a>
   </nav>
-  @if (accountsEnabled) {
-    <a class="ui-btn btn-brand" routerLink="/connect">Sign in</a>
-  } @else {
-    <a class="ui-btn btn-brand" routerLink="/demo">Try it</a>
-  }
+  <a class="ui-btn btn-brand" routerLink="/connect">Sign in</a>
 </header>
