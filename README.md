@@ -117,8 +117,10 @@ attendus par le profil `dev`, et Flyway crée le schéma au premier lancement du
 
 ### La vitrine (Firebase Hosting)
 
-La version en ligne ne contient que les pages publiques : les comptes sont fermés
-(`accountsEnabled: false` dans `environment.prod.ts`). Le build prérend les pages
+La version en ligne ne contient que les pages publiques : inscription et connexion sont
+fermées (`accountsEnabled: false` dans `environment.prod.ts`), et la page de connexion
+l’explique. En local (`npm start`), elles sont ouvertes par `accountsEnabled: true` dans
+`environment.ts` ; le passer à `false` montre le site tel qu’en ligne. Le build prérend les pages
 listées dans `prerender-routes.txt`, aucun serveur n’est nécessaire.
 
 ```bash

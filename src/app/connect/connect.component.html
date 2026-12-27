@@ -1,6 +1,8 @@
 <div class="split">
   <section class="intro">
-    <p class="brand"><i class="bx bxs-heart" aria-hidden="true"></i> PickMe</p>
+    <a class="brand" routerLink="/">
+      <i class="bx bxs-heart" aria-hidden="true"></i> PickMe
+    </a>
     <h1>
       Meet people who <span class="brand-text">share your way of life</span>
     </h1>
@@ -13,17 +15,30 @@
   </section>
 
   <section class="card panel">
-    <ui-segmented
-      label="Login or register"
-      [block]="true"
-      [options]="tabs"
-      [value]="isRegistering() ? 'register' : 'login'"
-      (valueChange)="toggleLoginOrRegister($event)"
-    />
-    @if (isRegistering()) {
-      <app-register />
+    @if (accountsEnabled) {
+      <ui-segmented
+        label="Login or register"
+        [block]="true"
+        [options]="tabs"
+        [value]="isRegistering() ? 'register' : 'login'"
+        (valueChange)="toggleLoginOrRegister($event)"
+      />
+      @if (isRegistering()) {
+        <app-register />
+      } @else {
+        <app-login />
+      }
     } @else {
-      <app-login />
+      <div class="closed">
+        <i class="bx bx-lock-alt" aria-hidden="true"></i>
+        <h2>Sign-ups are closed for now</h2>
+        <p>
+          Creating an account and signing in are not available online. You can
+          try the demo, or run the whole project on your machine.
+        </p>
+        <a class="ui-btn btn-brand" routerLink="/demo">Try the demo</a>
+        <a class="ui-btn" routerLink="/" fragment="run">Run it locally</a>
+      </div>
     }
     <p class="foot">
       <a routerLink="/changelog">What's new · version {{ version }}</a>

@@ -25,9 +25,9 @@ describe('accountsGuard', () => {
     expect(run(true)).toBe(true);
   });
 
-  it('sends the showcase back to the home page', () => {
+  it('sends the showcase to the page saying accounts are closed', () => {
     const result = run(false) as UrlTree;
 
-    expect(TestBed.inject(Router).serializeUrl(result)).toBe('/');
+    expect(TestBed.inject(Router).serializeUrl(result)).toBe('/connect');
   });
 });

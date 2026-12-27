@@ -7,6 +7,7 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SegmentedComponent } from '@brice150/socle-ui/segmented';
 import { environment } from '../../environments/environment';
+import { ACCOUNTS_ENABLED } from '../core/guards/accounts.guard';
 import { APP_VERSION } from '../changelog/releases';
 import { LoginComponent } from './login/login.component';
 import { RegisterComponent } from './register/register.component';
@@ -21,6 +22,8 @@ import { RegisterComponent } from './register/register.component';
 export class ConnectComponent {
   readonly imagePath = environment.imagePath;
   readonly version = APP_VERSION;
+  /** Without an API, the page only says that accounts are closed. */
+  readonly accountsEnabled = inject(ACCOUNTS_ENABLED);
   readonly tabs = [
     { value: 'login', label: 'Login' },
     { value: 'register', label: 'Register' },

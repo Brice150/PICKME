@@ -27,7 +27,8 @@ describe('WelcomeComponent', () => {
   it('explains how to run the project when accounts are closed', () => {
     const page = render(false);
 
-    expect(page.textContent).not.toContain('Sign in');
+    expect(page.textContent).toContain('Sign-ups are closed for now');
+    expect(page.textContent).not.toContain('Create my account');
     expect(page.querySelector('#run')?.textContent).toContain('git clone');
   });
 });

@@ -33,6 +33,12 @@ h1 {
   gap: var(--space-3);
 }
 
+.hero .closed-note {
+  margin-bottom: 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-meta);
+}
+
 .collage {
   display: flex;
   justify-content: center;
