@@ -4,9 +4,9 @@ import { UserRole } from '../../core/enums/user-role';
 import { Picture } from '../../core/interfaces/picture';
 import { User } from '../../core/interfaces/user';
 
-function album(folder: string, order: number[]): Picture[] {
-  return order.map((number, index) => {
-    const url = `${environment.imagePath}${folder}-demo/Picture${number}.webp`;
+function album(person: string): Picture[] {
+  return [1, 2, 3].map((number, index) => {
+    const url = `${environment.imagePath}people/${person}/${number}.webp`;
     return { id: number, url, thumbnailUrl: url, isMainPicture: index === 0 };
   });
 }
@@ -59,7 +59,7 @@ export function sampleProfiles(): User[] {
       29,
       'Designer',
       'Sketchbook in the bag, always looking for the next good coffee.',
-      album('woman-select', [1, 2, 3]),
+      album('alice'),
       { gold: true },
     ),
     profile(
@@ -68,7 +68,7 @@ export function sampleProfiles(): User[] {
       31,
       'Nurse',
       'Long walks, bad puns and weekends by the sea.',
-      album('woman-profile', [1, 2, 3]),
+      album('julie'),
     ),
     profile(
       3,
@@ -76,7 +76,7 @@ export function sampleProfiles(): User[] {
       27,
       'Architect',
       'Museums on Saturday, climbing on Sunday.',
-      album('woman-select', [3, 1, 2]),
+      album('emma'),
     ),
   ];
 }

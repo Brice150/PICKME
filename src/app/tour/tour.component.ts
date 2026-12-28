@@ -29,22 +29,22 @@ export class TourComponent {
       icon: 'bx bx-images',
       title: 'Build your profile',
       text: 'Add up to 6 pictures, a few words and your way of life: a complete profile gets more matches.',
-      folder: 'profile',
-      picture: 'Picture1.webp',
+      side: 'own',
+      picture: '1.webp',
     },
     {
       icon: 'bx bx-compass',
       title: 'Swipe',
       text: 'Drag a card right to like, left to pass. A "Likes you" badge means this person already liked you: like back to match!',
-      folder: 'select',
-      picture: 'Picture2.webp',
+      side: 'searched',
+      picture: '2.webp',
     },
     {
       icon: 'bx bx-message-rounded-dots',
       title: 'Chat',
       text: 'Once you match, write to each other. Messages arrive live, and the bell tells you about them from any page.',
-      folder: 'select',
-      picture: 'Picture1.webp',
+      side: 'searched',
+      picture: '1.webp',
     },
   ];
 
@@ -58,12 +58,13 @@ export class TourComponent {
   readonly picture = computed(() => {
     const genderAge = this.connectService.registeredUser()?.genderAge;
     const step = this.current();
-    const gender =
-      step.folder === 'profile'
-        ? (genderAge?.gender ?? Gender.MAN)
-        : (genderAge?.genderSearch ?? Gender.WOMAN);
-    const side = gender === Gender.WOMAN ? 'woman' : 'man';
-    return `${environment.imagePath}${side}-${step.folder}-demo/${step.picture}`;
+    const own = step.side === 'own';
+    const gender = own
+      ? (genderAge?.gender ?? Gender.MAN)
+      : (genderAge?.genderSearch ?? Gender.WOMAN);
+    const [woman, man] = own ? ['julie', 'hugo'] : ['alice', 'leo'];
+    const person = gender === Gender.WOMAN ? woman : man;
+    return `${environment.imagePath}people/${person}/${step.picture}`;
   });
 
   previous(): void {

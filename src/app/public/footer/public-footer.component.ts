@@ -8,14 +8,8 @@ import { APP_VERSION } from '../../changelog/releases';
   imports: [RouterLink],
   template: `
     <footer>
-      <span>PickMe, a portfolio project</span>
+      <span>© 2026 PickMe</span>
       <a routerLink="/changelog">What's new · version {{ version }}</a>
-      <a
-        href="https://github.com/Brice150/PICKME"
-        target="_blank"
-        rel="noopener noreferrer"
-        >Source code</a
-      >
     </footer>
   `,
   styles: `

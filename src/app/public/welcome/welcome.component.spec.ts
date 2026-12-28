@@ -21,14 +21,13 @@ describe('WelcomeComponent', () => {
 
     expect(page.textContent).toContain('Create my account');
     expect(page.textContent).toContain('Sign in');
-    expect(page.querySelector('#run')).toBeNull();
   });
 
-  it('explains how to run the project when accounts are closed', () => {
+  it('says sign-ups are paused when accounts are closed', () => {
     const page = render(false);
 
-    expect(page.textContent).toContain('Sign-ups are closed for now');
+    expect(page.textContent).toContain('Sign-ups are paused');
     expect(page.textContent).not.toContain('Create my account');
-    expect(page.querySelector('#run')?.textContent).toContain('git clone');
+    expect(page.textContent).not.toContain('git clone');
   });
 });

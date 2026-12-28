@@ -32,10 +32,4 @@ export class WelcomeComponent {
       text: 'When the like goes both ways, the conversation opens.',
     },
   ];
-
-  readonly commands = `git clone https://github.com/Brice150/PICKME.git
-cd PICKME
-docker compose up -d              # PostgreSQL
-cd backend && ./mvnw spring-boot:run
-npm install && npm start          # in a second terminal, from PICKME`;
 }

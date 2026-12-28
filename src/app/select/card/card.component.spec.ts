@@ -158,7 +158,7 @@ describe('CardComponent', () => {
 
   it('does not drag from a button, nor a card underneath', () => {
     render(userFixture());
-    const button = fixture.nativeElement.querySelector('button');
+    const button = fixture.nativeElement.querySelector('.actions button');
 
     pointer('pointerdown', 200, button);
     pointer('pointermove', 400);
@@ -168,6 +168,21 @@ describe('CardComponent', () => {
     fixture.detectChanges();
     swipe(SWIPE_DISTANCE);
     expect(likes).toBe(0);
+  });
+
+  it('swipes from the side of a photo, and keeps a tap for the album', () => {
+    render(userFixture({ picturesLoaded: true, pictures }));
+    const side = fixture.nativeElement.querySelector('.zone.next');
+
+    pointer('pointerdown', 200, side);
+    pointer('pointermove', 203, side);
+    expect(component.offset()).toBe(0);
+    pointer('pointerup', 203, side);
+
+    pointer('pointerdown', 200, side);
+    pointer('pointermove', 200 + SWIPE_DISTANCE, side);
+    pointer('pointerup', 200 + SWIPE_DISTANCE, side);
+    expect(likes).toBe(1);
   });
 
   it('decides with the arrow keys', () => {

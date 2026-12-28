@@ -66,17 +66,17 @@ describe('TourComponent', () => {
   it('tailors the samples to the account that has just been created', async () => {
     await build(true);
 
-    expect(component.picture()).toContain('woman-profile-demo');
+    expect(component.picture()).toContain('people/julie');
     component.next();
-    expect(component.picture()).toContain('man-select-demo');
+    expect(component.picture()).toContain('people/leo');
   });
 
   it('falls back on neutral samples for a visitor who did not register', async () => {
     await build(false);
 
-    expect(component.picture()).toContain('man-profile-demo');
+    expect(component.picture()).toContain('people/hugo');
     component.next();
-    expect(component.picture()).toContain('woman-select-demo');
+    expect(component.picture()).toContain('people/alice');
   });
 
   it('moves between the steps without leaving them', async () => {

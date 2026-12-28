@@ -4,7 +4,7 @@ import { ACCOUNTS_ENABLED } from '../core/guards/accounts.guard';
 import { ConnectComponent } from './connect.component';
 
 describe('ConnectComponent without an API', () => {
-  it('says accounts are closed and offers no form', () => {
+  it('says accounts are paused and offers no form', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -15,7 +15,7 @@ describe('ConnectComponent without an API', () => {
     fixture.detectChanges();
     const page: HTMLElement = fixture.nativeElement;
 
-    expect(page.textContent).toContain('Sign-ups are closed for now');
+    expect(page.textContent).toContain('Sign-ups and sign-ins are paused');
     expect(page.querySelector('app-login, app-register, form')).toBeNull();
   });
 });

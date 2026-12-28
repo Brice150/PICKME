@@ -39,7 +39,7 @@ describe('PublicDemoComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('app-card')).toHaveLength(2);
     expect(selectService.getUserPictures).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('img').src).toContain(
-      'woman-select-demo',
+      'people/alice',
     );
   });
 

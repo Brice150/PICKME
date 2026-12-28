@@ -21,6 +21,8 @@ import { AgePipe } from '../../shared/pipes/age.pipe';
 
 /** How far a card has to be dragged, in pixels, for the gesture to count as a decision. */
 export const SWIPE_DISTANCE = 110;
+/** Below this, a press that moves is still a tap on the photo, not the start of a drag. */
+export const TAP_TOLERANCE = 8;
 
 export type Decision = 'like' | 'dislike';
 
@@ -116,21 +118,30 @@ export class CardComponent {
   }
 
   startDrag(event: PointerEvent): void {
-    // The buttons and the sides of the photo are clicked, not dragged.
-    if (!this.active() || this.busy() || this.isControl(event.target)) {
+    // The action buttons are clicked, not dragged. The sides of the photo are both.
+    if (!this.active() || this.busy() || this.isAction(event.target)) {
       return;
     }
     this.dragStart.set(event.clientX);
-    (event.currentTarget as Element | null)?.setPointerCapture?.(
-      event.pointerId,
-    );
   }
 
   drag(event: PointerEvent): void {
     const start = this.dragStart();
-    if (start !== undefined) {
-      this.offset.set(event.clientX - start);
+    if (start === undefined) {
+      return;
     }
+    const offset = event.clientX - start;
+    if (this.offset() === 0) {
+      if (Math.abs(offset) < TAP_TOLERANCE) {
+        return;
+      }
+      // Capturing only now keeps a tap on the side of the photo, while the click that ends a
+      // drag goes to the card instead of turning the page of the album.
+      (event.currentTarget as Element | null)?.setPointerCapture?.(
+        event.pointerId,
+      );
+    }
+    this.offset.set(offset);
   }
 
   endDrag(): void {
@@ -170,8 +181,8 @@ export class CardComponent {
     }
   }
 
-  private isControl(target: EventTarget | null): boolean {
-    return target instanceof Element && !!target.closest('button');
+  private isAction(target: EventTarget | null): boolean {
+    return target instanceof Element && !!target.closest('.actions button');
   }
 
   private loadAlbum(): void {
