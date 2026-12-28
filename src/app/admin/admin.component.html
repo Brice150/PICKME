@@ -68,7 +68,7 @@
         <app-user-card [user]="user" (deleteEvent)="deleteUser(user)" />
       }
     </div>
-    @if (searched() && users().length === 0) {
+    @if (searched() && !failed() && users().length === 0) {
       <p class="nothing">No user</p>
     }
   } @else {
@@ -77,7 +77,7 @@
         <app-deleted-account-card [deletedAccount]="deletedAccount" />
       }
     </div>
-    @if (searched() && deletedAccounts().length === 0) {
+    @if (searched() && !failed() && deletedAccounts().length === 0) {
       <p class="nothing">No deleted account</p>
     }
   }

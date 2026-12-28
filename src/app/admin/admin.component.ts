@@ -1,24 +1,20 @@
 import {
   Component,
-  DestroyRef,
-  OnInit,
+  computed,
   inject,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { ToastService } from '../core/services/toast.service';
-import { AdminSearch } from '../core/interfaces/admin-search';
 import { User } from '../core/interfaces/user';
 import { AdminService } from '../core/services/admin.service';
 import { SpinnerComponent } from '@brice150/socle-ui/spinner';
 import { PaginatorComponent } from '../shared/components/paginator/paginator.component';
 import { UserCardComponent } from './user-card/user-card.component';
-import { DeletedAccount } from '../core/interfaces/deleted-account';
 import { DeletedAccountCardComponent } from './deleted-account-card/deleted-account-card.component';
-import { AdminStats } from '../core/interfaces/admin-stats';
 
 @Component({
   selector: 'app-admin',
@@ -32,37 +28,61 @@ import { AdminStats } from '../core/interfaces/admin-stats';
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.css',
 })
-export class AdminComponent implements OnInit {
+export class AdminComponent {
   private readonly toast = inject(ToastService);
   private readonly adminService = inject(AdminService);
-  private readonly destroyRef = inject(DestroyRef);
 
-  readonly users = signal<User[]>([]);
-  readonly deletedAccounts = signal<DeletedAccount[]>([]);
-  readonly loading = signal(false);
-  readonly searched = signal(false);
   readonly isUserMode = signal(true);
-  readonly adminStats = signal<AdminStats | undefined>(undefined);
   readonly model = signal({ email: '', orderBy: '' });
   readonly adminForm = form(this.model);
-  adminSearch: AdminSearch = {} as AdminSearch;
+  /** La recherche affichée : la remplacer annule celle en cours. */
+  private readonly query = signal({
+    userMode: true,
+    page: 0,
+    email: '',
+    orderBy: '',
+  });
+
+  private readonly statsResource = rxResource({
+    stream: () => this.adminService.getAdminStats(),
+  });
+  private readonly usersResource = rxResource({
+    params: () => (this.query().userMode ? this.query() : undefined),
+    stream: ({ params: { email, orderBy, page } }) =>
+      this.adminService.getAllUsers({ email, orderBy }, page),
+  });
+  private readonly deletedResource = rxResource({
+    params: () => (this.query().userMode ? undefined : this.query()),
+    stream: ({ params: { email, orderBy, page } }) =>
+      this.adminService.getAllDeletedAccounts({ email, orderBy }, page),
+  });
+
+  readonly adminStats = computed(() =>
+    this.statsResource.hasValue() ? this.statsResource.value() : undefined,
+  );
+  readonly users = computed(() =>
+    this.usersResource.hasValue() ? this.usersResource.value() : [],
+  );
+  readonly deletedAccounts = computed(() =>
+    this.deletedResource.hasValue() ? this.deletedResource.value() : [],
+  );
+  readonly loading = computed(
+    () => this.usersResource.isLoading() || this.deletedResource.isLoading(),
+  );
+  readonly failed = computed(
+    () => !!(this.usersResource.error() ?? this.deletedResource.error()),
+  );
+  /** Vrai dès qu'une page de résultats est arrivée. */
+  readonly searched = linkedSignal<boolean, boolean>({
+    source: () =>
+      this.usersResource.status() === 'resolved' ||
+      this.deletedResource.status() === 'resolved',
+    computation: (resolved, previous) => resolved || !!previous?.value,
+  });
+
   private isFirstSwitch = true;
-  private pendingSearch?: Subscription;
   // Absent until the first page of results has been rendered.
   private readonly paginator = viewChild<PaginatorComponent>('paginator');
-
-  ngOnInit(): void {
-    this.adminService
-      .getAdminStats()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (adminStats: AdminStats) => {
-          this.adminStats.set(adminStats);
-        },
-      });
-
-    this.search(0);
-  }
 
   toggleUserOrDeleted(content: string) {
     if (
@@ -79,32 +99,9 @@ export class AdminComponent implements OnInit {
   }
 
   search(page: number): void {
-    this.loading.set(true);
-    this.setAdminForm();
-    // Une réponse en retard ne doit pas remplacer celle de la dernière recherche.
-    this.pendingSearch?.unsubscribe();
-    if (this.isUserMode()) {
-      this.pendingSearch = this.adminService
-        .getAllUsers(this.adminSearch, page)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (users: User[]) => {
-            this.users.set(users);
-            this.searchDone(page);
-          },
-          error: () => this.loading.set(false),
-        });
-    } else {
-      this.pendingSearch = this.adminService
-        .getAllDeletedAccounts(this.adminSearch, page)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (deletedAccounts: DeletedAccount[]) => {
-            this.deletedAccounts.set(deletedAccounts);
-            this.searchDone(page);
-          },
-          error: () => this.loading.set(false),
-        });
+    this.query.set({ userMode: this.isUserMode(), page, ...this.model() });
+    if (page === 0) {
+      this.paginator()?.page.set(page);
     }
   }
 
@@ -114,11 +111,6 @@ export class AdminComponent implements OnInit {
     }
   }
 
-  setAdminForm(): void {
-    this.adminSearch.email = this.model().email;
-    this.adminSearch.orderBy = this.model().orderBy;
-  }
-
   deleteUser(userToDelete: User): void {
     this.adminService.deleteUser(userToDelete.id!).subscribe({
       next: () => {
@@ -126,7 +118,7 @@ export class AdminComponent implements OnInit {
           (user: User) => user.id !== userToDelete.id,
         );
         if (remaining.length !== this.users().length) {
-          this.users.set(remaining);
+          this.usersResource.set(remaining);
           this.toast.success('User has been deleted', 'User Deleted');
         }
       },
@@ -135,14 +127,5 @@ export class AdminComponent implements OnInit {
 
   handlePageEvent(pageIndex: number) {
     this.search(pageIndex);
-  }
-
-  /** Closes a search, and brings the paginator back to the front when it started over. */
-  private searchDone(page: number): void {
-    this.loading.set(false);
-    this.searched.set(true);
-    if (page === 0) {
-      this.paginator()?.page.set(page);
-    }
   }
 }
