@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable, share } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Notification } from '../interfaces/notification';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class NotificationService {
   private readonly http = inject(HttpClient);
   private readonly apiServerUrl = environment.apiBaseUrl;

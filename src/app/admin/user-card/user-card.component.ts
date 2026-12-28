@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { User } from '../../core/interfaces/user';
 import { DialogService } from '../../core/services/dialog.service';
 import { pictureUrl } from '../../core/utils/picture-url';
@@ -13,7 +6,6 @@ import { CustomDatePipe } from '../../shared/pipes/custom-date.pipe';
 
 @Component({
   selector: 'app-user-card',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CustomDatePipe],
   templateUrl: './user-card.component.html',
   styleUrl: './user-card.component.css',

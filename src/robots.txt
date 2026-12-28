@@ -1,2 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /select
+Disallow: /profile
+Disallow: /match
+Disallow: /tour
+Disallow: /admin
+
+Sitemap: https://pick-me-site.web.app/sitemap.xml

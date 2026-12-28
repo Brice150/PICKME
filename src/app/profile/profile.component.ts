@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -28,7 +27,6 @@ import { PreferencesComponent } from './preferences/preferences.component';
 
 @Component({
   selector: 'app-profile',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AgePipe,
     RouterLink,

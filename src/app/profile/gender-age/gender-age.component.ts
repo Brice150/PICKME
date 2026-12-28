@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  input,
-  output,
-  linkedSignal,
-} from '@angular/core';
+import { Component, inject, input, output, linkedSignal } from '@angular/core';
 import { form, FormField, required, max, min } from '@angular/forms/signals';
 import { SegmentedComponent } from '@brice150/socle-ui/segmented';
 import { SliderComponent } from '@brice150/socle-ui/slider';
@@ -15,7 +8,6 @@ import { ConnectService } from '../../core/services/connect.service';
 
 @Component({
   selector: 'app-gender-age',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormField, SegmentedComponent, SliderComponent],
   templateUrl: './gender-age.component.html',
   styleUrl: './gender-age.component.css',

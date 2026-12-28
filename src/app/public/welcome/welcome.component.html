@@ -32,38 +32,62 @@
     }
   </div>
   <div class="collage" aria-hidden="true">
-    <img [src]="imagePath + 'people/alice/40545878.webp'" alt="" />
-    <img [src]="imagePath + 'people/leo/7460150.webp'" alt="" />
-    <img [src]="imagePath + 'people/emma/27949867.webp'" alt="" />
+    <img
+      [ngSrc]="imagePath + 'people/alice/40545878.webp'"
+      alt=""
+      width="900"
+      height="1200"
+      priority
+    />
+    <img
+      [ngSrc]="imagePath + 'people/leo/7460150.webp'"
+      alt=""
+      width="900"
+      height="1200"
+      loading="eager"
+    />
+    <img
+      [ngSrc]="imagePath + 'people/emma/27949867.webp'"
+      alt=""
+      width="900"
+      height="1200"
+      loading="eager"
+    />
   </div>
 </section>
 
-<section class="page">
-  <h2>Everything to go from a like to a date</h2>
-  <ul class="grid four">
-    @for (feature of features; track feature.slug) {
-      <li>
-        <a class="panel" [routerLink]="['/features', feature.slug]">
-          <i [class]="feature.icon" aria-hidden="true"></i>
-          <h3>{{ feature.title }}</h3>
-          <p>{{ feature.summary }}</p>
-        </a>
-      </li>
-    }
-  </ul>
-</section>
+@defer (on immediate; hydrate on viewport) {
+  <section class="page">
+    <h2>Everything to go from a like to a date</h2>
+    <ul class="grid four">
+      @for (feature of features; track feature.slug) {
+        <li>
+          <a class="panel" [routerLink]="['/features', feature.slug]">
+            <i [class]="feature.icon" aria-hidden="true"></i>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.summary }}</p>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
 
-<section class="page">
-  <h2>How it works</h2>
-  <ol class="grid three">
-    @for (step of steps; track step.title) {
-      <li class="panel">
-        <span class="number">{{ $index + 1 }}</span>
-        <h3>{{ step.title }}</h3>
-        <p>{{ step.text }}</p>
-      </li>
-    }
-  </ol>
-</section>
+@defer (on immediate; hydrate on viewport) {
+  <section class="page">
+    <h2>How it works</h2>
+    <ol class="grid three">
+      @for (step of steps; track step.title) {
+        <li class="panel">
+          <span class="number">{{ $index + 1 }}</span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+}
 
-<app-public-footer />
+@defer (on immediate; hydrate on viewport) {
+  <app-public-footer />
+}

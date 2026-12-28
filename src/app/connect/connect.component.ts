@@ -1,9 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal,
-} from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SegmentedComponent } from '@brice150/socle-ui/segmented';
 import { environment } from '../../environments/environment';
@@ -14,8 +10,13 @@ import { RegisterComponent } from './register/register.component';
 
 @Component({
   selector: 'app-connect',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoginComponent, RegisterComponent, RouterLink, SegmentedComponent],
+  imports: [
+    LoginComponent,
+    RegisterComponent,
+    RouterLink,
+    SegmentedComponent,
+    NgOptimizedImage,
+  ],
   templateUrl: './connect.component.html',
   styleUrl: './connect.component.css',
 })

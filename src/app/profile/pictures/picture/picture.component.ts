@@ -1,18 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Picture } from '../../../core/interfaces/picture';
 import { DialogService } from '../../../core/services/dialog.service';
 import { pictureUrl } from '../../../core/utils/picture-url';
 
 @Component({
   selector: 'app-picture',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './picture.component.html',
   styleUrl: './picture.component.css',
 })

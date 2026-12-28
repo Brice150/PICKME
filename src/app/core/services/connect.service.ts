@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, WritableSignal, inject, signal } from '@angular/core';
+import { WritableSignal, inject, signal, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, Subject, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -7,7 +7,7 @@ import { UserRole } from '../enums/user-role';
 import { Geolocation } from '../interfaces/geolocation';
 import { User } from '../interfaces/user';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ConnectService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);

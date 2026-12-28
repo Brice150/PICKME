@@ -1,10 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { toast } from 'ngx-sonner';
 
 /** The notices shown at the bottom of the screen, behind one place so that it can be replaced. */
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class ToastService {
   success(message: string, title: string): void {
     toast.success(title, { description: message });

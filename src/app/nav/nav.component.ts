@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   OnInit,
@@ -19,7 +18,6 @@ import { NotificationsComponent } from './notifications/notifications.component'
 
 @Component({
   selector: 'app-nav',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
     RouterLinkActive,

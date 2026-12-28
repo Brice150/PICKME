@@ -10,7 +10,6 @@ import {
 import {
   provideClientHydration,
   withEventReplay,
-  withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import {
   provideRouter,
@@ -37,6 +36,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideHttpClient(withFetch(), withInterceptors([errorInterceptor])),
     // Takes over the prerendered pages instead of drawing them again.
-    provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
+    provideClientHydration(withEventReplay()),
   ],
 };

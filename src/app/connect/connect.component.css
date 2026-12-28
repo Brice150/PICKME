@@ -49,6 +49,7 @@ h1 {
 
 .collage img {
   width: 34%;
+  height: auto;
   max-width: 190px;
   aspect-ratio: 3 / 4;
   border: 4px solid var(--surface);

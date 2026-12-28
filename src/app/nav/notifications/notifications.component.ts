@@ -1,15 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-} from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { Notification } from '../../core/interfaces/notification';
 import { NotificationComponent } from './notification/notification.component';
 
 @Component({
   selector: 'app-notifications',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NotificationComponent],
   templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.css',

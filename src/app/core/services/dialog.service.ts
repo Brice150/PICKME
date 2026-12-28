@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
 import {
@@ -8,9 +8,7 @@ import {
   ProfileDialogData,
 } from '../../shared/components/profile-dialog/profile-dialog.component';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class DialogService {
   private readonly dialog = inject(Dialog);
 

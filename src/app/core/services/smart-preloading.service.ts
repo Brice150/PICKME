@@ -1,12 +1,10 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { PreloadingStrategy, Route } from '@angular/router';
 import { EMPTY, Observable, timer } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { ConnectionService } from './connection.service';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class SmartPreloading implements PreloadingStrategy {
   private readonly connection = inject(ConnectionService);
 

@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-} from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { AlcoholDrinking } from '../../core/enums/alcohol-drinking';
 import { Animals } from '../../core/enums/animals';
 import { Gamer } from '../../core/enums/gamer';
@@ -18,7 +13,6 @@ import { PreferenceComponent } from './preference/preference.component';
 
 @Component({
   selector: 'app-preferences',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PreferenceComponent],
   templateUrl: './preferences.component.html',
   styleUrl: './preferences.component.css',
