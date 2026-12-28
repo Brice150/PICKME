@@ -61,7 +61,7 @@ export const FEATURES: Feature[] = [
     icon: 'bx bx-user-circle',
     title: 'Profile',
     summary: 'Six photos, a few words and your way of life, saved in one tap.',
-    picture: sample('people/hugo/40913162.webp'),
+    picture: sample('people/hugo/19613208.webp'),
     points: [
       {
         title: 'Photo grid',
