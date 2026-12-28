@@ -210,11 +210,6 @@ Les vérifications tournent sur les pull requests prêtes (pas les brouillons) :
 La mise en ligne (job **Deploy**) ne part que d’un push sur `main`. Un nouveau push sur une branche
 annule le run de vérification encore en cours.
 
-Dependabot surveille chaque mois les dépendances npm et GitHub Actions, groupées par
-famille pour qu'une mise à jour donne une pull request à relire plutôt qu'une par
-librairie. Les majors d'Angular en sont exclus : ils se migrent
-avec `ng update` et les notes de version, pas en fusionnant un bot.
-
 </details>
 
 <details>
