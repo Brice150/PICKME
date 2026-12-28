@@ -39,7 +39,7 @@ describe('MainInfosComponent', () => {
   });
 
   it('opens on the identity already saved', () => {
-    expect(component.mainInfosForm.value).toEqual({
+    expect(component.model()).toEqual({
       nickname: 'Alice',
       job: 'Architecte',
       distanceSearch: 100,
@@ -48,25 +48,31 @@ describe('MainInfosComponent', () => {
   });
 
   it('requires a nickname and a job', () => {
-    component.mainInfosForm.patchValue({ nickname: '', job: '' });
+    component.model.update((value) => ({
+      ...value,
+      ...{ nickname: '', job: '' },
+    }));
 
-    expect(component.mainInfosForm.valid).toBe(false);
+    expect(component.mainInfosForm().valid()).toBe(false);
   });
 
   it('rejects a nickname longer than thirty characters', () => {
-    component.mainInfosForm.get('nickname')?.setValue('a'.repeat(31));
+    component.mainInfosForm.nickname().value.set('a'.repeat(31));
 
-    expect(component.mainInfosForm.valid).toBe(false);
+    expect(component.mainInfosForm().valid()).toBe(false);
   });
 
   it('applies the whole form and asks for a save', () => {
-    component.mainInfosForm.patchValue({
-      nickname: 'Alicia',
-      job: 'Ingénieure',
-      distanceSearch: 30,
-      height: 165,
-    });
-    component.mainInfosForm.markAsDirty();
+    component.model.update((value) => ({
+      ...value,
+      ...{
+        nickname: 'Alicia',
+        job: 'Ingénieure',
+        distanceSearch: 30,
+        height: 165,
+      },
+    }));
+    component.mainInfosForm().markAsDirty();
 
     component.updateMainInfos();
 
@@ -74,20 +80,23 @@ describe('MainInfosComponent', () => {
     expect(user.job).toBe('Ingénieure');
     expect(user.geolocation.distanceSearch).toBe(30);
     expect(user.height).toBe(165);
-    expect(component.mainInfosForm.pristine).toBe(true);
+    expect(component.mainInfosForm().dirty()).toBe(false);
     expect(updates).toEqual(['Main Infos Updated']);
   });
 
   it('restores the saved identity when the edition is cancelled', () => {
-    component.mainInfosForm.patchValue({ nickname: 'Alicia', job: 'Autre' });
-    component.mainInfosForm.markAsDirty();
+    component.model.update((value) => ({
+      ...value,
+      ...{ nickname: 'Alicia', job: 'Autre' },
+    }));
+    component.mainInfosForm().markAsDirty();
 
     component.cancel();
 
     expect(user.nickname).toBe('Alice');
     expect(user.job).toBe('Architecte');
-    expect(component.mainInfosForm.get('nickname')?.value).toBe('Alice');
-    expect(component.mainInfosForm.pristine).toBe(true);
+    expect(component.model().nickname).toBe('Alice');
+    expect(component.mainInfosForm().dirty()).toBe(false);
     expect(updates).toEqual([]);
   });
 });

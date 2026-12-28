@@ -79,7 +79,7 @@ describe('AdminComponent', () => {
 
   it('searches the accounts on the criteria of the form', () => {
     start();
-    component.adminForm.patchValue({ email: 'bob', orderBy: 'totalLikes' });
+    component.model.set({ email: 'bob', orderBy: 'totalLikes' });
 
     component.search(0);
 

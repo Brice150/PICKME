@@ -40,12 +40,12 @@ describe('GenderAgeComponent', () => {
 
     component.choose('gender', Gender.OTHER);
 
-    expect(component.genderAgeForm.value.gender).toBe(Gender.OTHER);
-    expect(component.genderAgeForm.dirty).toBe(true);
+    expect(component.model().gender).toBe(Gender.OTHER);
+    expect(component.genderAgeForm().dirty()).toBe(true);
   });
 
   it('opens on the criteria already saved', () => {
-    expect(component.genderAgeForm.value).toEqual({
+    expect(component.model()).toEqual({
       gender: Gender.MAN,
       genderSearch: Gender.WOMAN,
       minAge: 18,
@@ -54,19 +54,25 @@ describe('GenderAgeComponent', () => {
   });
 
   it('requires every criterion', () => {
-    component.genderAgeForm.patchValue({ gender: null, minAge: null });
+    component.model.update((value) => ({
+      ...value,
+      ...{ gender: '' as Gender, minAge: NaN },
+    }));
 
-    expect(component.genderAgeForm.valid).toBe(false);
+    expect(component.genderAgeForm().valid()).toBe(false);
   });
 
   it('applies the new criteria and asks for a save', () => {
-    component.genderAgeForm.patchValue({
-      gender: Gender.WOMAN,
-      genderSearch: Gender.MAN,
-      minAge: 25,
-      maxAge: 40,
-    });
-    component.genderAgeForm.markAsDirty();
+    component.model.update((value) => ({
+      ...value,
+      ...{
+        gender: Gender.WOMAN,
+        genderSearch: Gender.MAN,
+        minAge: 25,
+        maxAge: 40,
+      },
+    }));
+    component.genderAgeForm().markAsDirty();
 
     component.updateGenderAge();
 
@@ -76,20 +82,23 @@ describe('GenderAgeComponent', () => {
       minAge: 25,
       maxAge: 40,
     });
-    expect(component.genderAgeForm.pristine).toBe(true);
+    expect(component.genderAgeForm().dirty()).toBe(false);
     expect(updates).toEqual(['Gender and Age Updated']);
   });
 
   it('restores the saved criteria when the edition is cancelled', () => {
-    component.genderAgeForm.patchValue({ minAge: 25, maxAge: 40 });
-    component.genderAgeForm.markAsDirty();
+    component.model.update((value) => ({
+      ...value,
+      ...{ minAge: 25, maxAge: 40 },
+    }));
+    component.genderAgeForm().markAsDirty();
 
     component.cancel();
 
     expect(user.genderAge.minAge).toBe(18);
     expect(user.genderAge.maxAge).toBe(99);
-    expect(component.genderAgeForm.get('minAge')?.value).toBe(18);
-    expect(component.genderAgeForm.pristine).toBe(true);
+    expect(component.model().minAge).toBe(18);
+    expect(component.genderAgeForm().dirty()).toBe(false);
     expect(updates).toEqual([]);
   });
 });

@@ -1,11 +1,11 @@
-<form [formGroup]="genderAgeForm" (ngSubmit)="updateGenderAge()">
+<form novalidate (submit)="$event.preventDefault(); updateGenderAge()">
   <div class="field">
     <span class="field-label">I am</span>
     <ui-segmented
       label="Gender"
       [block]="true"
       [options]="genders"
-      [value]="genderAgeForm.value.gender"
+      [value]="model().gender"
       (valueChange)="choose('gender', $event)"
     />
   </div>
@@ -15,7 +15,7 @@
       label="Gender Search"
       [block]="true"
       [options]="genders"
-      [value]="genderAgeForm.value.genderSearch"
+      [value]="model().genderSearch"
       (valueChange)="choose('genderSearch', $event)"
     />
   </div>
@@ -23,22 +23,18 @@
     class="field"
     label="Minimum age"
     unit="years"
-    [min]="18"
-    [max]="80"
-    formControlName="minAge"
+    [formField]="genderAgeForm.minAge"
   />
   <ui-slider
     class="field"
     label="Maximum age"
     unit="years"
-    [min]="18"
-    [max]="80"
-    formControlName="maxAge"
+    [formField]="genderAgeForm.maxAge"
   />
-  @if (genderAgeForm.value.minAge > genderAgeForm.value.maxAge) {
+  @if (model().minAge > model().maxAge) {
     <p class="field-error">The minimum age is above the maximum one.</p>
   }
-  @if (genderAgeForm.dirty) {
+  @if (genderAgeForm().dirty()) {
     <div class="form-actions">
       <button type="button" class="ui-btn" title="Cancel" (click)="cancel()">
         Cancel
@@ -48,8 +44,7 @@
         class="ui-btn btn-brand"
         title="Update"
         [disabled]="
-          genderAgeForm.invalid ||
-          genderAgeForm.value.minAge > genderAgeForm.value.maxAge
+          genderAgeForm().invalid() || model().minAge > model().maxAge
         "
       >
         Save

@@ -1,8 +1,7 @@
 @if (!loading()) {
   <form
     [class.invalidLogin]="invalidLogin()"
-    [formGroup]="loginForm"
-    (ngSubmit)="loginUser(loginForm.value)"
+    (submit)="$event.preventDefault(); loginUser(model())"
     novalidate
   >
     <div class="field" [class.is-invalid]="error('email', 'Email')">
@@ -12,7 +11,7 @@
         <input
           id="login-email"
           type="email"
-          formControlName="email"
+          [formField]="loginForm.email"
           autocomplete="email"
         />
       </div>
@@ -27,7 +26,7 @@
         <input
           id="login-password"
           [type]="hide() ? 'password' : 'text'"
-          formControlName="password"
+          [formField]="loginForm.password"
           autocomplete="current-password"
         />
         <button
@@ -51,7 +50,7 @@
       type="submit"
       class="ui-btn btn-brand btn-block ui-btn-lg"
       title="Let's Go"
-      [disabled]="loginForm.invalid"
+      [disabled]="loginForm().invalid()"
     >
       Let's Go
     </button>

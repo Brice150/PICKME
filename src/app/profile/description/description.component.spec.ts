@@ -35,45 +35,41 @@ describe('DescriptionComponent', () => {
   });
 
   it('opens on the description already saved', () => {
-    expect(component.descriptionForm.get('description')?.value).toBe(
-      'saved description',
-    );
+    expect(component.model().description).toBe('saved description');
   });
 
   it('rejects a description shorter than two characters', () => {
-    component.descriptionForm.get('description')?.setValue('a');
+    component.model.set({ description: 'a' });
 
-    expect(component.descriptionForm.valid).toBe(false);
+    expect(component.descriptionForm().valid()).toBe(false);
   });
 
   it('rejects a description longer than five hundred characters', () => {
-    component.descriptionForm.get('description')?.setValue('a'.repeat(501));
+    component.model.set({ description: 'a'.repeat(501) });
 
-    expect(component.descriptionForm.valid).toBe(false);
+    expect(component.descriptionForm().valid()).toBe(false);
   });
 
   it('applies the new description and asks for a save', () => {
-    component.descriptionForm.get('description')?.setValue('new description');
-    component.descriptionForm.markAsDirty();
+    component.model.set({ description: 'new description' });
+    component.descriptionForm().markAsDirty();
 
     component.updateDescription();
 
     expect(user.description).toBe('new description');
-    expect(component.descriptionForm.pristine).toBe(true);
+    expect(component.descriptionForm().dirty()).toBe(false);
     expect(updates).toEqual(['Description Updated']);
   });
 
   it('restores the saved description when the edition is cancelled', () => {
-    component.descriptionForm.get('description')?.setValue('new description');
-    component.descriptionForm.markAsDirty();
+    component.model.set({ description: 'new description' });
+    component.descriptionForm().markAsDirty();
 
     component.cancel();
 
     expect(user.description).toBe('saved description');
-    expect(component.descriptionForm.get('description')?.value).toBe(
-      'saved description',
-    );
-    expect(component.descriptionForm.pristine).toBe(true);
+    expect(component.model().description).toBe('saved description');
+    expect(component.descriptionForm().dirty()).toBe(false);
     expect(updates).toEqual([]);
   });
 });

@@ -2,16 +2,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   inject,
   signal,
 } from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  email,
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { ToastService } from '../../core/services/toast.service';
 import { User } from '../../core/interfaces/user';
@@ -22,42 +23,32 @@ import { fieldError } from '../../core/utils/field-error';
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SpinnerComponent],
+  imports: [FormField, SpinnerComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
-export class LoginComponent implements OnInit {
-  private readonly fb = inject(FormBuilder);
+export class LoginComponent {
   private readonly connectService = inject(ConnectService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
-  loginForm!: FormGroup;
+  readonly model = signal({ email: '', password: '' });
+  readonly loginForm = form(this.model, (path) => {
+    required(path.email);
+    email(path.email);
+    maxLength(path.email, 30);
+    required(path.password);
+    minLength(path.password, 5);
+    maxLength(path.password, 30);
+  });
   readonly hide = signal(true);
   readonly invalidLogin = signal(false);
   readonly loading = signal(false);
 
-  ngOnInit() {
-    this.loginForm = this.fb.group({
-      email: [
-        '',
-        [Validators.required, Validators.email, Validators.maxLength(30)],
-      ],
-      password: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(30),
-          Validators.minLength(5),
-        ],
-      ],
-    });
-  }
-
-  loginUser(user: User) {
-    if (this.loginForm.valid) {
+  loginUser(user: Pick<User, 'email' | 'password'>) {
+    if (this.loginForm().valid()) {
       this.loading.set(true);
-      this.connectService.login(user).subscribe({
+      this.connectService.login(user as User).subscribe({
         next: () => {
           this.loading.set(false);
           this.router.navigate(['/select']);
@@ -81,7 +72,7 @@ export class LoginComponent implements OnInit {
     }
   }
 
-  error(name: string, label: string): string | undefined {
-    return fieldError(this.loginForm.get(name), label);
+  error(name: 'email' | 'password', label: string): string | undefined {
+    return fieldError(this.loginForm[name](), label);
   }
 }

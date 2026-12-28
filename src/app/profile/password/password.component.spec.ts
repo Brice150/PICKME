@@ -13,11 +13,14 @@ describe('PasswordComponent', () => {
 
   /** Types the two fields of the form the way the user would. */
   function type(password: string, duplicate: string): void {
-    component.passwordForm.patchValue({
-      password,
-      passwordDuplicate: duplicate,
-    });
-    component.passwordForm.markAsDirty();
+    component.model.update((value) => ({
+      ...value,
+      ...{
+        password,
+        passwordDuplicate: duplicate,
+      },
+    }));
+    component.passwordForm().markAsDirty();
   }
 
   beforeEach(async () => {
@@ -40,7 +43,7 @@ describe('PasswordComponent', () => {
   });
 
   it('opens on an empty form, hiding both fields', () => {
-    expect(component.passwordForm.value).toEqual({
+    expect(component.model()).toEqual({
       password: '',
       passwordDuplicate: '',
     });
@@ -51,13 +54,13 @@ describe('PasswordComponent', () => {
   it('requires a password of at least five characters', () => {
     type('abc', 'abc');
 
-    expect(component.passwordForm.get('password')?.valid).toBe(false);
+    expect(component.passwordForm.password().valid()).toBe(false);
   });
 
   it('rejects a password longer than thirty characters', () => {
     type('a'.repeat(31), 'a'.repeat(31));
 
-    expect(component.passwordForm.get('password')?.valid).toBe(false);
+    expect(component.passwordForm.password().valid()).toBe(false);
   });
 
   it('rejects two passwords that do not match', () => {
@@ -65,15 +68,16 @@ describe('PasswordComponent', () => {
 
     expect(
       component.passwordForm
-        .get('passwordDuplicate')
-        ?.hasError('passwordMismatch'),
+        .passwordDuplicate()
+        .errors()
+        .some((error) => error.kind === 'passwordMismatch'),
     ).toBe(true);
   });
 
   it('accepts two matching passwords', () => {
     type('password', 'password');
 
-    expect(component.passwordForm.valid).toBe(true);
+    expect(component.passwordForm().valid()).toBe(true);
   });
 
   it('applies the new password and asks for a save', () => {
@@ -82,7 +86,7 @@ describe('PasswordComponent', () => {
     component.updateConnectionInfos();
 
     expect(user.password).toBe('newPassword');
-    expect(component.passwordForm.pristine).toBe(true);
+    expect(component.passwordForm().dirty()).toBe(false);
     expect(updates).toEqual(['Connection Infos Updated']);
   });
 
@@ -91,11 +95,11 @@ describe('PasswordComponent', () => {
 
     component.cancel();
 
-    expect(component.passwordForm.value).toEqual({
-      password: null,
-      passwordDuplicate: null,
+    expect(component.model()).toEqual({
+      password: '',
+      passwordDuplicate: '',
     });
-    expect(component.passwordForm.pristine).toBe(true);
+    expect(component.passwordForm().dirty()).toBe(false);
     expect(updates).toEqual([]);
   });
 });

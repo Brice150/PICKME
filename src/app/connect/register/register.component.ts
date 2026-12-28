@@ -8,12 +8,16 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  AbstractControl,
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  email,
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+  validate,
+  max,
+  min,
+} from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { ToastService } from '../../core/services/toast.service';
 import { Gender } from '../../core/enums/gender';
@@ -25,13 +29,14 @@ import { SegmentedComponent } from '@brice150/socle-ui/segmented';
 import { SliderComponent } from '@brice150/socle-ui/slider';
 import { SpinnerComponent } from '@brice150/socle-ui/spinner';
 import { StepperComponent } from '@brice150/socle-ui/stepper';
+import { passwordRules } from '../../core/utils/password-rules';
 import { fieldError } from '../../core/utils/field-error';
 
 @Component({
   selector: 'app-register',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     SegmentedComponent,
     SliderComponent,
     SpinnerComponent,
@@ -41,17 +46,54 @@ import { fieldError } from '../../core/utils/field-error';
   styleUrl: './register.component.css',
 })
 export class RegisterComponent implements OnInit {
-  private readonly fb = inject(FormBuilder);
   private readonly connectService = inject(ConnectService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly hide = signal(true);
   readonly hideDuplicate = signal(true);
-  registerForm!: FormGroup;
-  firstFormGroup!: FormGroup;
-  secondFormGroup!: FormGroup;
-  thirdFormGroup!: FormGroup;
+  readonly model = signal({
+    about: {
+      nickname: '',
+      job: '',
+      birthDate: '',
+      distanceSearch: 100,
+    },
+    search: {
+      gender: '' as Gender | '',
+      genderSearch: '' as Gender | '',
+      minAge: 18,
+      maxAge: 40,
+    },
+    account: { email: '', password: '', passwordDuplicate: '' },
+  });
+  readonly registerForm = form(this.model, ({ about, search, account }) => {
+    for (const text of [about.nickname, about.job]) {
+      required(text);
+      minLength(text, 2);
+      maxLength(text, 30);
+    }
+    required(about.birthDate);
+    // A date field accepts any typed value, its maximum only greys out the calendar.
+    validate(about.birthDate, ({ value }) =>
+      value() > this.maxBirthDate ? { kind: 'underage' } : undefined,
+    );
+    required(about.distanceSearch);
+    min(about.distanceSearch, 10);
+    max(about.distanceSearch, 500);
+    required(search.gender);
+    required(search.genderSearch);
+    required(search.minAge);
+    required(search.maxAge);
+    for (const age of [search.minAge, search.maxAge]) {
+      min(age, 18);
+      max(age, 80);
+    }
+    required(account.email);
+    email(account.email);
+    maxLength(account.email, 30);
+    passwordRules(account.password, account.passwordDuplicate);
+  });
   /** Latest birth date of an adult, as a date field words it. */
   readonly maxBirthDate: string;
   readonly genders = Object.values(Gender).map((gender) => ({
@@ -67,14 +109,6 @@ export class RegisterComponent implements OnInit {
   geolocation: Geolocation = {} as Geolocation;
   readonly loading = signal(false);
 
-  /** A date field accepts any typed value, its maximum only greys out the calendar. */
-  private readonly adultValidator = (
-    control: AbstractControl,
-  ): { underage: true } | null =>
-    control.value && control.value > this.maxBirthDate
-      ? { underage: true }
-      : null;
-
   constructor() {
     const today = new Date();
     this.maxBirthDate = [
@@ -85,66 +119,6 @@ export class RegisterComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.firstFormGroup = this.fb.group({
-      nickname: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(30),
-          Validators.minLength(2),
-        ],
-      ],
-      job: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(30),
-          Validators.minLength(2),
-        ],
-      ],
-      birthDate: ['', [Validators.required, this.adultValidator]],
-      distanceSearch: [100, [Validators.required]],
-    });
-
-    this.secondFormGroup = this.fb.group({
-      gender: ['', [Validators.required]],
-      genderSearch: ['', [Validators.required]],
-      minAge: [18, Validators.required],
-      maxAge: [40, Validators.required],
-    });
-
-    this.thirdFormGroup = this.fb.group(
-      {
-        email: [
-          '',
-          [Validators.required, Validators.email, Validators.maxLength(30)],
-        ],
-        password: [
-          '',
-          [
-            Validators.required,
-            Validators.maxLength(30),
-            Validators.minLength(5),
-          ],
-        ],
-        passwordDuplicate: [
-          '',
-          [
-            Validators.required,
-            Validators.maxLength(30),
-            Validators.minLength(5),
-          ],
-        ],
-      },
-      { validators: this.passwordMatchValidator },
-    );
-
-    this.registerForm = this.fb.group({
-      firstFormGroup: this.firstFormGroup,
-      secondFormGroup: this.secondFormGroup,
-      thirdFormGroup: this.thirdFormGroup,
-    });
-
     this.connectService
       .getGeolocation()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -168,24 +142,8 @@ export class RegisterComponent implements OnInit {
       });
   }
 
-  passwordMatchValidator(control: AbstractControl): void {
-    const password = control.get('password')?.value;
-    const passwordDuplicate = control.get('passwordDuplicate')?.value;
-
-    if (
-      control.get('password')!.valid &&
-      passwordDuplicate &&
-      passwordDuplicate !== '' &&
-      password !== passwordDuplicate &&
-      !control.get('passwordDuplicate')!.hasError('minlength') &&
-      !control.get('passwordDuplicate')!.hasError('maxlength')
-    ) {
-      control.get('passwordDuplicate')?.setErrors({ passwordMismatch: true });
-    }
-  }
-
   registerUser() {
-    if (this.registerForm.valid) {
+    if (this.registerForm().valid()) {
       this.loading.set(true);
       const user: User = this.setUser();
       this.connectService.register(user).subscribe({
@@ -209,43 +167,37 @@ export class RegisterComponent implements OnInit {
   }
 
   setUser(): User {
-    const user: User = {
-      nickname: this.registerForm.get('firstFormGroup.nickname')
-        ?.value as string,
-      job: this.registerForm.get('firstFormGroup.job')?.value as string,
-      birthDate: this.registerForm.get('firstFormGroup.birthDate')?.value,
+    const { about, search, account } = this.model();
+    return {
+      nickname: about.nickname,
+      job: about.job,
+      birthDate: about.birthDate as unknown as User['birthDate'],
       genderAge: {
-        gender: this.registerForm.get('secondFormGroup.gender')
-          ?.value as Gender,
-        genderSearch: this.registerForm.get('secondFormGroup.genderSearch')
-          ?.value as Gender,
-        minAge: this.registerForm.get('secondFormGroup.minAge')?.value,
-        maxAge: this.registerForm.get('secondFormGroup.maxAge')?.value,
+        gender: search.gender as Gender,
+        genderSearch: search.genderSearch as Gender,
+        minAge: search.minAge,
+        maxAge: search.maxAge,
       },
-      email: this.registerForm.get('thirdFormGroup.email')?.value as string,
-      password: this.registerForm.get('thirdFormGroup.password')
-        ?.value as string,
+      email: account.email,
+      password: account.password,
       geolocation: {
         latitude: this.geolocation.latitude,
         longitude: this.geolocation.longitude,
-        distanceSearch: this.registerForm.get('firstFormGroup.distanceSearch')
-          ?.value as number,
+        distanceSearch: about.distanceSearch,
       },
     };
-    return user;
   }
 
-  get currentGroup(): FormGroup {
-    return [this.firstFormGroup, this.secondFormGroup, this.thirdFormGroup][
-      this.step()
-    ];
+  private currentGroup() {
+    const { about, search, account } = this.registerForm;
+    return [about, search, account][this.step()]();
   }
 
   next(): void {
-    if (this.currentGroup.valid) {
+    if (this.currentGroup().valid()) {
       this.step.update((step) => Math.min(step + 1, this.steps.length - 1));
     } else {
-      this.currentGroup.markAllAsTouched();
+      this.currentGroup().markAsTouched();
     }
   }
 
@@ -263,10 +215,32 @@ export class RegisterComponent implements OnInit {
   }
 
   choose(name: 'gender' | 'genderSearch', value: string): void {
-    this.secondFormGroup.get(name)?.setValue(value);
+    this.registerForm.search[name]().value.set(value as Gender);
   }
 
-  error(name: string, label: string): string | undefined {
-    return fieldError(this.currentGroup.get(name), label);
+  error(
+    name:
+      | 'nickname'
+      | 'job'
+      | 'birthDate'
+      | 'email'
+      | 'password'
+      | 'passwordDuplicate'
+      | 'gender'
+      | 'genderSearch',
+    label: string,
+  ): string | undefined {
+    const { about, search, account } = this.registerForm;
+    const fields = {
+      nickname: about.nickname,
+      job: about.job,
+      birthDate: about.birthDate,
+      gender: search.gender,
+      genderSearch: search.genderSearch,
+      email: account.email,
+      password: account.password,
+      passwordDuplicate: account.passwordDuplicate,
+    };
+    return fieldError(fields[name](), label);
   }
 }
