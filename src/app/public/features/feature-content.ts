@@ -40,7 +40,7 @@ export const FEATURES: Feature[] = [
     title: 'Chat',
     summary:
       'A match opens a conversation, live, with new matches put up front.',
-    picture: sample('people/leo/7460157.webp'),
+    picture: sample('people/leo/7460150.webp'),
     points: [
       {
         title: 'Live messages',
@@ -61,7 +61,7 @@ export const FEATURES: Feature[] = [
     icon: 'bx bx-user-circle',
     title: 'Profile',
     summary: 'Six photos, a few words and your way of life, saved in one tap.',
-    picture: sample('people/hugo/19613208.webp'),
+    picture: sample('people/hugo/19613198.webp'),
     points: [
       {
         title: 'Photo grid',
@@ -82,7 +82,7 @@ export const FEATURES: Feature[] = [
     icon: 'bx bx-shield-quarter',
     title: 'Safety',
     summary: 'You decide who reaches you, and your data leaves with you.',
-    picture: sample('people/julie/17891839.webp'),
+    picture: sample('people/julie/17891838.webp'),
     points: [
       {
         title: 'Matches only',
