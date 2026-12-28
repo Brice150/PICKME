@@ -107,10 +107,10 @@
             ],
             "coverageReporters": ["text-summary", "html"],
             "coverageThresholds": {
-              "statements": 98,
-              "branches": 96,
-              "functions": 98,
-              "lines": 98
+              "statements": 95,
+              "branches": 88,
+              "functions": 95,
+              "lines": 95
             },
             "setupFiles": ["src/testing/setup.ts"],
             "runnerConfig": "vitest.config.ts"

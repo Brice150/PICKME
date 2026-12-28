@@ -189,8 +189,8 @@ quoi le signal n'aurait rien à signaler.
 
 Les deux commandes ci-dessous échouent quand la couverture baisse. Côté back, JaCoCo exige
 100 % des instructions **et** des branches sur `service.impl`, `controller` et
-`exception`, classe par classe. Côté front, Vitest exige 98 % des instructions,
-des lignes et des fonctions, et 96 % des branches, que le compteur v8 découpe
+`exception`, classe par classe. Côté front, Vitest exige 95 % des instructions,
+des lignes et des fonctions, et 88 % des branches, que le compteur v8 découpe
 plus finement qu’istanbul ne le faisait sous Karma.
 
 ```bash
