@@ -302,6 +302,76 @@ a.ui-btn {
   }
 }
 
+/* Notifications : la forme de celles de Life Rise, aux couleurs du projet. */
+ngx-sonner-toaster [data-sonner-toaster][data-theme] {
+  --ngx-sonner-font-family: inherit;
+  --ngx-sonner-border-radius: var(--radius-card-compact);
+  --ngx-sonner-toast-normal-background: var(--surface);
+  --ngx-sonner-toast-normal-border-color: var(--border);
+  --ngx-sonner-toast-normal-color: var(--text);
+  /* Le thème sombre de la bibliothèque lit ses propres variables. */
+  --ngx-sonner-toast-dark-normal-background: var(--surface);
+  --ngx-sonner-toast-dark-normal-border-color: var(--border);
+  --ngx-sonner-toast-dark-normal-color: var(--text);
+}
+
+ngx-sonner-toaster [data-sonner-toast][data-styled='true'] {
+  gap: 10px;
+  padding: 14px 40px 14px 16px;
+  box-shadow: var(--shadow-overlay);
+}
+
+/* Croix de fermeture : discrète, en haut à droite, sur tous les toasts. */
+ngx-sonner-toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
+  top: 8px;
+  right: 8px;
+  left: auto;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-subtle);
+  transform: none;
+}
+
+ngx-sonner-toaster
+  [data-sonner-toast][data-styled='true']
+  [data-close-button]:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+ngx-sonner-toaster
+  [data-sonner-toast][data-styled='true']
+  [data-close-button]
+  svg {
+  width: 14px;
+  height: 14px;
+}
+
+ngx-sonner-toaster [data-sonner-toast][data-styled='true'] [data-title] {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+ngx-sonner-toaster [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+ngx-sonner-toaster [data-sonner-toast][data-styled='true'] [data-icon] {
+  color: var(--accent);
+}
+
+ngx-sonner-toaster [data-sonner-toast][data-type='success'] [data-icon] {
+  color: var(--success);
+}
+
+ngx-sonner-toaster [data-sonner-toast][data-type='error'] [data-icon] {
+  color: var(--danger);
+}
+
 /* The notices stay above the tab bar. */
 @media (max-width: 760px) {
   [data-sonner-toaster][data-y-position='bottom'] {
