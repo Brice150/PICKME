@@ -1,0 +1,21 @@
+# PickMe
+
+> A dating web app: swipe through profiles picked for you, match, and start a
+> conversation. Sign-ups are currently paused; the demo works without an account.
+
+## Features
+
+- [Discover](https://pick-me-site.web.app/features/discover): Profiles picked for you by distance, age and way of life, one card at a time.
+- [Chat](https://pick-me-site.web.app/features/chat): A match opens a conversation, live, with new matches put up front.
+- [Profile](https://pick-me-site.web.app/features/profile): Six photos, a few words and your way of life, saved in one tap.
+- [Safety](https://pick-me-site.web.app/features/safety): You decide who reaches you, and your data leaves with you.
+
+## Pages
+
+- [Demo](https://pick-me-site.web.app/demo): fictitious profiles, swipe and chat, no account needed
+- [Changelog](https://pick-me-site.web.app/changelog): what's new
+
+## Technology
+
+Angular 22 front end, Spring Boot and PostgreSQL back end.
+Source: https://github.com/Brice150/PICKME
