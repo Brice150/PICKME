@@ -18,7 +18,7 @@ export const FEATURES: Feature[] = [
     title: 'Discover',
     summary:
       'Profiles picked for you by distance, age and way of life, one card at a time.',
-    picture: sample('people/alice/1.webp'),
+    picture: sample('people/alice/40545878.webp'),
     points: [
       {
         title: 'Swipe your way',
@@ -40,7 +40,7 @@ export const FEATURES: Feature[] = [
     title: 'Chat',
     summary:
       'A match opens a conversation, live, with new matches put up front.',
-    picture: sample('people/leo/1.webp'),
+    picture: sample('people/leo/7460150.webp'),
     points: [
       {
         title: 'Live messages',
@@ -61,7 +61,7 @@ export const FEATURES: Feature[] = [
     icon: 'bx bx-user-circle',
     title: 'Profile',
     summary: 'Six photos, a few words and your way of life, saved in one tap.',
-    picture: sample('people/hugo/1.webp'),
+    picture: sample('people/hugo/19613198.webp'),
     points: [
       {
         title: 'Photo grid',
@@ -82,7 +82,7 @@ export const FEATURES: Feature[] = [
     icon: 'bx bx-shield-quarter',
     title: 'Safety',
     summary: 'You decide who reaches you, and your data leaves with you.',
-    picture: sample('people/julie/1.webp'),
+    picture: sample('people/julie/17891838.webp'),
     points: [
       {
         title: 'Matches only',

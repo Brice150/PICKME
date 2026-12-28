@@ -11,8 +11,10 @@ import { Gender } from '../core/enums/gender';
 import { User } from '../core/interfaces/user';
 import { ConnectService } from '../core/services/connect.service';
 import { ToastService } from '../core/services/toast.service';
+import { ALBUMS } from '../public/demo/sample-albums';
 
 /** The tour a new account goes through before its first profile. */
+
 @Component({
   selector: 'app-tour',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,21 +32,21 @@ export class TourComponent {
       title: 'Build your profile',
       text: 'Add up to 6 pictures, a few words and your way of life: a complete profile gets more matches.',
       side: 'own',
-      picture: '1.webp',
+      picture: 0,
     },
     {
       icon: 'bx bx-compass',
       title: 'Swipe',
       text: 'Drag a card right to like, left to pass. A "Likes you" badge means this person already liked you: like back to match!',
       side: 'searched',
-      picture: '2.webp',
+      picture: 1,
     },
     {
       icon: 'bx bx-message-rounded-dots',
       title: 'Chat',
       text: 'Once you match, write to each other. Messages arrive live, and the bell tells you about them from any page.',
       side: 'searched',
-      picture: '1.webp',
+      picture: 0,
     },
   ];
 
@@ -62,9 +64,11 @@ export class TourComponent {
     const gender = own
       ? (genderAge?.gender ?? Gender.MAN)
       : (genderAge?.genderSearch ?? Gender.WOMAN);
-    const [woman, man] = own ? ['julie', 'hugo'] : ['alice', 'leo'];
+    const [woman, man] = own
+      ? (['julie', 'hugo'] as const)
+      : (['alice', 'leo'] as const);
     const person = gender === Gender.WOMAN ? woman : man;
-    return `${environment.imagePath}people/${person}/${step.picture}`;
+    return `${environment.imagePath}people/${person}/${ALBUMS[person][step.picture]}.webp`;
   });
 
   previous(): void {

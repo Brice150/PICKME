@@ -3,11 +3,17 @@ import { Gender } from '../../core/enums/gender';
 import { UserRole } from '../../core/enums/user-role';
 import { Picture } from '../../core/interfaces/picture';
 import { User } from '../../core/interfaces/user';
+import { ALBUMS } from './sample-albums';
 
-function album(person: string): Picture[] {
-  return [1, 2, 3].map((number, index) => {
-    const url = `${environment.imagePath}people/${person}/${number}.webp`;
-    return { id: number, url, thumbnailUrl: url, isMainPicture: index === 0 };
+function album(person: keyof typeof ALBUMS): Picture[] {
+  return ALBUMS[person].map((photo, index) => {
+    const url = `${environment.imagePath}people/${person}/${photo}.webp`;
+    return {
+      id: index + 1,
+      url,
+      thumbnailUrl: url,
+      isMainPicture: index === 0,
+    };
   });
 }
 
