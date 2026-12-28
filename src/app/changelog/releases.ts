@@ -11,6 +11,13 @@ export interface Release {
 /** Newest first. The version of the latest entry has to match the one of package.json. */
 export const RELEASES: Release[] = [
   {
+    version: '2.1.0',
+    date: '2026-12-28',
+    changes: [
+      { type: 'improvement', text: 'Technical update of the application.' },
+    ],
+  },
+  {
     version: '2.0.0',
     date: '2026-12-26',
     summary: 'A whole new PickMe: a new look and a much faster application.',
