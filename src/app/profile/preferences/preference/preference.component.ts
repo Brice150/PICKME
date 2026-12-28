@@ -1,10 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import {
   Preference,
   PreferenceName,
@@ -21,14 +15,16 @@ type PreferenceValues = Record<PreferenceName, string | undefined>;
   styleUrl: './preference.component.css',
 })
 export class PreferenceComponent {
-  private readonly changeDetector = inject(ChangeDetectorRef);
-
   readonly preference = input.required<Preference>();
   readonly user = input.required<User>();
   readonly updateEvent = output<void>();
+  /** Les réponses affichées, reprises du profil à chaque fois qu'il change. */
+  private readonly answers = linkedSignal(() => ({
+    ...this.valuesOf(this.user().preferences),
+  }));
 
   isSelected(attribute: string, property: PreferenceName): boolean {
-    return this.valuesOf(this.user().preferences)[property] === attribute;
+    return this.answers()[property] === attribute;
   }
 
   select(attribute: string, property: PreferenceName): void {
@@ -38,7 +34,7 @@ export class PreferenceComponent {
     const user = this.user();
     user.preferences ??= {};
     this.valuesOf(user.preferences)[property] = attribute;
-    this.changeDetector.markForCheck();
+    this.answers.update((answers) => ({ ...answers, [property]: attribute }));
     this.updateEvent.emit();
   }
 
