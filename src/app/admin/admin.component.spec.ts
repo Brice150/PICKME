@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToastService } from '../core/services/toast.service';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { createSpyObj, SpyObj } from '../../testing/spy';
 import { DeletedAccount } from '../core/interfaces/deleted-account';
 import { User } from '../core/interfaces/user';
@@ -107,6 +107,19 @@ describe('AdminComponent', () => {
 
     expect(component.isUserMode()).toBe(true);
     expect(adminService.getAllUsers.mock.calls.length).toBe(searchesSoFar);
+  });
+
+  it('ignores the answer of a search that was superseded', () => {
+    start();
+    const slow = new Subject<User[]>();
+    adminService.getAllUsers.mockReturnValueOnce(slow);
+    component.search(1);
+    adminService.getAllUsers.mockReturnValue(of([userFixture({ id: 9 })]));
+    component.search(2);
+
+    slow.next([userFixture({ id: 1 })]);
+
+    expect(component.users().map((u) => u.id)).toEqual([9]);
   });
 
   it('follows the paginator', () => {

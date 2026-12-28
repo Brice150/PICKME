@@ -7,6 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { form, FormField } from '@angular/forms/signals';
 import { ToastService } from '../core/services/toast.service';
 import { AdminSearch } from '../core/interfaces/admin-search';
@@ -46,6 +47,7 @@ export class AdminComponent implements OnInit {
   readonly adminForm = form(this.model);
   adminSearch: AdminSearch = {} as AdminSearch;
   private isFirstSwitch = true;
+  private pendingSearch?: Subscription;
   // Absent until the first page of results has been rendered.
   private readonly paginator = viewChild<PaginatorComponent>('paginator');
 
@@ -79,8 +81,10 @@ export class AdminComponent implements OnInit {
   search(page: number): void {
     this.loading.set(true);
     this.setAdminForm();
+    // Une réponse en retard ne doit pas remplacer celle de la dernière recherche.
+    this.pendingSearch?.unsubscribe();
     if (this.isUserMode()) {
-      this.adminService
+      this.pendingSearch = this.adminService
         .getAllUsers(this.adminSearch, page)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
@@ -91,7 +95,7 @@ export class AdminComponent implements OnInit {
           error: () => this.loading.set(false),
         });
     } else {
-      this.adminService
+      this.pendingSearch = this.adminService
         .getAllDeletedAccounts(this.adminSearch, page)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
