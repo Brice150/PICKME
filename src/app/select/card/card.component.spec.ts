@@ -170,7 +170,7 @@ describe('CardComponent', () => {
     expect(likes).toBe(0);
   });
 
-  it('swipes from the side of a photo, and keeps a tap for the album', () => {
+  it('swipes from a photo arrow too, and keeps a tap for the album', () => {
     render(userFixture({ picturesLoaded: true, pictures }));
     const side = fixture.nativeElement.querySelector('.zone.next');
 

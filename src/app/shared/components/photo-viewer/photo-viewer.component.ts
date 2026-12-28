@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { pictureUrl } from '../../../core/utils/picture-url';
 
-/** One photo at a time, the sides of it leading to the previous and the next one. */
+/** One photo at a time, an arrow on each side leading to the previous and the next one. */
 @Component({
   selector: 'app-photo-viewer',
   changeDetection: ChangeDetectionStrategy.OnPush,

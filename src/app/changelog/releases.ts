@@ -17,7 +17,7 @@ export const RELEASES: Release[] = [
     changes: [
       {
         type: 'feature',
-        text: 'Swipe cards: drag right to like, left to pass, and tap a photo to see the next one.',
+        text: 'Swipe cards: drag right to like, left to pass, and use the arrows to see the other photos.',
       },
       {
         type: 'feature',

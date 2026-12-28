@@ -26,7 +26,7 @@ export const FEATURES: Feature[] = [
       },
       {
         title: 'Every photo at hand',
-        text: 'Tap the sides of a picture to browse the album.',
+        text: 'Use the arrows on a picture to browse the album.',
       },
       {
         title: 'A hint when it counts',

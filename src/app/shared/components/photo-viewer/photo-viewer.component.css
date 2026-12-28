@@ -35,47 +35,38 @@ img {
   background-color: #fff;
 }
 
+/* Only the arrow turns the page: the rest of the photo is there to drag the card. */
 .zone {
   position: absolute;
-  top: 24px;
-  bottom: 0;
+  top: 40%;
   display: flex;
   align-items: center;
-  width: 35%;
-  padding: 0 var(--space-2);
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: none;
-  background: none;
+  border-radius: 50%;
+  background-color: rgb(0 0 0 / 35%);
   color: #fff;
   font-size: 30px;
   cursor: pointer;
+  transition: background-color var(--motion-fast);
 }
 
-.zone i {
-  border-radius: 50%;
-  background-color: rgb(0 0 0 / 35%);
-  opacity: 0;
-  transition: opacity var(--motion-fast);
+.zone:hover,
+.zone:focus-visible {
+  background-color: rgb(0 0 0 / 60%);
 }
 
-.zone:hover i,
-.zone:focus-visible i {
-  opacity: 1;
-}
-
-/* A side with nowhere to go lets the press through, so that it can still drag the card. */
 .zone:disabled {
-  pointer-events: none;
-}
-
-.zone:disabled i {
-  visibility: hidden;
+  display: none;
 }
 
 .previous {
-  left: 0;
+  left: var(--space-2);
 }
 
 .next {
-  right: 0;
-  justify-content: flex-end;
+  right: var(--space-2);
 }
