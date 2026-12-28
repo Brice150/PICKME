@@ -1,7 +1,8 @@
 name: Deploy
 
 # Publishes the showcase on Firebase Hosting, in the project named by .firebaserc.
-# Needs the repository secret FIREBASE_SERVICE_ACCOUNT.
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT_PICK_ME_SITE, the name the Firebase CLI
+# gives it, or FIREBASE_SERVICE_ACCOUNT.
 on:
   push:
     branches: [main]
@@ -51,7 +52,7 @@ jobs:
 
       - uses: google-github-actions/auth@v3
         with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICK_ME_SITE || secrets.FIREBASE_SERVICE_ACCOUNT }}
 
       - run: >
           npx --yes firebase-tools@14 deploy

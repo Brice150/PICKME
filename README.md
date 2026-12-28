@@ -129,7 +129,7 @@ listées dans `prerender-routes.txt`, aucun serveur n’est nécessaire.
 ```
 
 Le projet Firebase est `pick-me-site` (`.firebaserc`). Pour le déploiement automatique à
-chaque push sur `main` (`deploy.yml`), ajouter au dépôt le secret `FIREBASE_SERVICE_ACCOUNT`
+chaque push sur `main` (`deploy.yml`), ajouter au dépôt le secret `FIREBASE_SERVICE_ACCOUNT_PICK_ME_SITE` (ou `FIREBASE_SERVICE_ACCOUNT`)
 (clé JSON d’un compte de service autorisé à déployer l’hébergement).
 
 ### L’API, si elle est hébergée un jour
