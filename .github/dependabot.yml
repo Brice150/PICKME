@@ -28,6 +28,9 @@ updates:
       # `npm ci` refuse sur la pair non satisfaite.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
+      # Les types suivent la version de Node qui execute le projet (22, voir les workflows).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       # Angular refuses to install unless every package of the framework sits on the same
       # version, so they are bumped as one.
