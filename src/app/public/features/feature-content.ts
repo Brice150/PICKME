@@ -18,7 +18,7 @@ export const FEATURES: Feature[] = [
     title: 'Discover',
     summary:
       'Profiles picked for you by distance, age and way of life, one card at a time.',
-    picture: sample('people/alice/40545880.webp'),
+    picture: sample('people/alice/40545878.webp'),
     points: [
       {
         title: 'Swipe your way',

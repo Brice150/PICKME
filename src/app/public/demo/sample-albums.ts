@@ -3,7 +3,7 @@
  * A file is named after its photo, so a new picture never hides behind a cached one.
  */
 export const ALBUMS = {
-  alice: ['40545880', '40545881', '40545884', '40545877', '40545878'],
+  alice: ['40545878', '40545880', '40545881', '40545884', '40545877'],
   julie: ['17891839', '17891834', '17891835'],
   emma: [
     '27949867',
