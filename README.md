@@ -129,7 +129,7 @@ listées dans `prerender-routes.txt`, aucun serveur n’est nécessaire.
 ```
 
 Le projet Firebase est `pick-me-site` (`.firebaserc`). Pour le déploiement automatique à
-chaque push sur `main` (`deploy.yml`), ajouter au dépôt le secret `FIREBASE_SERVICE_ACCOUNT`
+chaque push sur `main` (job **Deploy** de `ci.yml`), ajouter au dépôt le secret `FIREBASE_SERVICE_ACCOUNT`
 (clé JSON d’un compte de service autorisé à déployer l’hébergement).
 
 ### L’API, si elle est hébergée un jour
@@ -200,14 +200,14 @@ plus finement qu’istanbul ne le faisait sous Karma.
 
 ### Intégration continue
 
-Les vérifications ne tournent que sur les pull requests prêtes (pas les brouillons) :
+Les vérifications tournent sur les pull requests prêtes (pas les brouillons) :
 
 - **Frontend** : formatage Prettier, ESLint et build. Les tests Vitest et les parcours
   Playwright se lancent en local, ou à la main depuis l’onglet Actions
 - **Backend** : seulement si `backend/` change, suite de tests complète et contrôle de
   couverture
 
-La mise en ligne (`deploy.yml`) ne part que de `main`. Un nouveau push sur une branche
+La mise en ligne (job **Deploy**) ne part que d’un push sur `main`. Un nouveau push sur une branche
 annule le run de vérification encore en cours.
 
 Dependabot surveille les dépendances npm, Maven et GitHub Actions, groupées par

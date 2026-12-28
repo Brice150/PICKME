@@ -1,11 +1,19 @@
 name: CI
 
-# The checks run on pull requests only (deploy.yml publishes the showcase). A
-# push on main, already checked by its pull request, would run them a second
-# time for nothing. The back end has its own workflow (backend.yml), so a
-# change limited to it does not start the front end checks, and the other way
-# round.
+# The checks run on pull requests; a push on main, already checked by its pull request, only builds
+# and publishes the showcase. The back end has its own workflow (backend.yml), so a change limited
+# to it does not start this one, and the other way round.
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '.vscode/**'
+      - '.claude/**'
+      - '.github/dependabot.yml'
+      - '.github/workflows/backend.yml'
+      - 'backend/**'
+      - 'docker-compose.yml'
   pull_request:
     branches: [main]
     # `ready_for_review` starts the checks once a draft is ready.
@@ -18,20 +26,19 @@ on:
       - '.github/workflows/backend.yml'
       - 'backend/**'
       - 'docker-compose.yml'
-  # A run started by hand, from the Actions tab, adds the tests and the
-  # end to end scenarios.
+  # A run started by hand, from the Actions tab, adds the tests and the end to end scenarios.
   workflow_dispatch:
 
-# A new push on a branch cancels the run still in progress for that branch.
+# A new push on a pull request cancels the run still in progress for it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   frontend:
     name: Frontend
     # A draft costs no minutes: the checks start when it is ready.
-    if: ${{ !github.event.pull_request.draft }}
+    if: github.event_name != 'push' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     # Safety net: a stuck run stops instead of burning 6 hours of minutes.
     timeout-minutes: 20
@@ -79,13 +86,47 @@ jobs:
       - name: Build
         run: npm run build
 
-  e2e:
-    name: End to end
-    # Run by hand only, and once the unit checks pass: a failure there does not
-    # pay for a browser install and the scenarios on top.
-    if: github.event_name == 'workflow_dispatch'
-    needs: frontend
+      # The browser follows the Playwright version of the lockfile: it is only
+      # downloaded again when that changes. The system libraries it needs are
+      # not cached and are installed on every run.
+      - name: Restore the browser
+        if: github.event_name == 'workflow_dispatch'
+        id: browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install the browser
+        if: github.event_name == 'workflow_dispatch' && steps.browser.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install the browser system dependencies
+        if: github.event_name == 'workflow_dispatch' && steps.browser.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # The API is stubbed at the network level, so the scenarios need neither the back end nor a
+      # database: they check the application the way a browser meets it.
+      - name: Run the scenarios
+        if: github.event_name == 'workflow_dispatch'
+        run: npm run e2e
+
+      - name: Publish the report
+        if: github.event_name == 'workflow_dispatch' && failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  deploy:
+    name: Deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
+    # Safety net: a stuck run stops instead of burning 6 hours of minutes.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -94,6 +135,7 @@ jobs:
         with:
           node-version: '22'
 
+      # Same key as in the Frontend job: what is cached here, on main, also serves the pull requests.
       - name: Restore node_modules
         id: modules
         uses: actions/cache@v4
@@ -105,33 +147,27 @@ jobs:
         if: steps.modules.outputs.cache-hit != 'true'
         run: npm ci
 
-      # The browser follows the Playwright version of the lockfile: it is only
-      # downloaded again when that changes. The system libraries it needs are
-      # not cached and are installed on every run.
-      - name: Restore the browser
-        id: browser
+      # Angular compilation cache (enabled on CI by `cli.cache.environment` in
+      # angular.json): the next builds and tests start from the previous one.
+      - name: Restore Angular cache
         uses: actions/cache@v4
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          path: .angular/cache
+          key: angular-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            angular-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      - name: Install the browser
-        if: steps.browser.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+      - name: Build
+        run: npm run build
 
-      - name: Install the browser system dependencies
-        if: steps.browser.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-
-      # The API is stubbed at the network level, so the scenarios need neither the back end nor a
-      # database: they check the application the way a browser meets it.
-      - name: Run the scenarios
-        run: npm run e2e
-
-      - name: Publish the report
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
         with:
-          name: playwright-report
-          path: playwright-report
-          retention-days: 7
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy to Firebase
+        run: >
+          npx --yes firebase-tools@14 deploy
+          --project pick-me-site
+          --only hosting
+          --non-interactive
