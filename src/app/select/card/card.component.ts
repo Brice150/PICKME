@@ -118,7 +118,7 @@ export class CardComponent {
   }
 
   startDrag(event: PointerEvent): void {
-    // The action buttons are clicked, not dragged. The sides of the photo are both.
+    // The action buttons are clicked, not dragged. The arrows of the photo can be both.
     if (!this.active() || this.busy() || this.isAction(event.target)) {
       return;
     }
@@ -135,7 +135,7 @@ export class CardComponent {
       if (Math.abs(offset) < TAP_TOLERANCE) {
         return;
       }
-      // Capturing only now keeps a tap on the side of the photo, while the click that ends a
+      // Capturing only now keeps a tap on an arrow, while the click that ends a
       // drag goes to the card instead of turning the page of the album.
       (event.currentTarget as Element | null)?.setPointerCapture?.(
         event.pointerId,
