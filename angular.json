@@ -108,7 +108,7 @@
             "coverageReporters": ["text-summary", "html"],
             "coverageThresholds": {
               "statements": 95,
-              "branches": 88,
+              "branches": 95,
               "functions": 95,
               "lines": 95
             },
