@@ -21,19 +21,19 @@ describe('RegisterComponent', () => {
 
   /** Fills the three steps of the form with a valid registration. */
   function fillForm(): void {
-    component.firstFormGroup.patchValue({
+    component.registerForm.about().value.set({
       nickname: 'Alice',
       job: 'Architecte',
       birthDate,
       distanceSearch: 50,
     });
-    component.secondFormGroup.patchValue({
+    component.registerForm.search().value.set({
       gender: Gender.WOMAN,
       genderSearch: Gender.MAN,
       minAge: 25,
       maxAge: 40,
     });
-    component.thirdFormGroup.patchValue({
+    component.registerForm.account().value.set({
       email: 'alice@pickme.com',
       password: 'password',
       passwordDuplicate: 'password',
@@ -69,13 +69,15 @@ describe('RegisterComponent', () => {
   });
 
   it('only accepts users who are at least eighteen', () => {
-    const control = component.firstFormGroup.get('birthDate')!;
+    const field = component.registerForm.about.birthDate();
 
-    control.setValue(component.maxBirthDate);
-    expect(control.valid).toBe(true);
+    field.value.set(component.maxBirthDate);
+    expect(field.valid()).toBe(true);
 
-    control.setValue(`${new Date().getFullYear() - 10}-01-01`);
-    expect(control.hasError('underage')).toBe(true);
+    field.value.set(`${new Date().getFullYear() - 10}-01-01`);
+    expect(field.errors().some((error) => error.kind === 'underage')).toBe(
+      true,
+    );
   });
 
   it('locates the user from their ip address', () => {
@@ -84,7 +86,7 @@ describe('RegisterComponent', () => {
   });
 
   it('rejects an incomplete registration', () => {
-    expect(component.registerForm.valid).toBe(false);
+    expect(component.registerForm().valid()).toBe(false);
 
     component.registerUser();
 
@@ -93,12 +95,13 @@ describe('RegisterComponent', () => {
 
   it('rejects two passwords that do not match', () => {
     fillForm();
-    component.thirdFormGroup.patchValue({ passwordDuplicate: 'different' });
+    component.registerForm.account.passwordDuplicate().value.set('different');
 
     expect(
-      component.thirdFormGroup
-        .get('passwordDuplicate')
-        ?.hasError('passwordMismatch'),
+      component.registerForm.account
+        .passwordDuplicate()
+        .errors()
+        .some((error) => error.kind === 'passwordMismatch'),
     ).toBe(true);
   });
 
@@ -186,6 +189,6 @@ describe('RegisterComponent', () => {
   it('takes the gender picked on the second step', () => {
     component.choose('gender', Gender.OTHER);
 
-    expect(component.secondFormGroup.value.gender).toBe(Gender.OTHER);
+    expect(component.model().search.gender).toBe(Gender.OTHER);
   });
 });

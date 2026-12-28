@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 import { ToastService } from '../core/services/toast.service';
 import { AdminSearch } from '../core/interfaces/admin-search';
 import { User } from '../core/interfaces/user';
@@ -25,7 +25,7 @@ import { AdminStats } from '../core/interfaces/admin-stats';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     UserCardComponent,
-    ReactiveFormsModule,
+    FormField,
     SpinnerComponent,
     PaginatorComponent,
     DeletedAccountCardComponent,
@@ -36,7 +36,6 @@ import { AdminStats } from '../core/interfaces/admin-stats';
 export class AdminComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly adminService = inject(AdminService);
-  private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly users = signal<User[]>([]);
@@ -45,10 +44,8 @@ export class AdminComponent implements OnInit {
   readonly searched = signal(false);
   readonly isUserMode = signal(true);
   readonly adminStats = signal<AdminStats | undefined>(undefined);
-  readonly adminForm: FormGroup = this.fb.group({
-    email: [''],
-    orderBy: [''],
-  });
+  readonly model = signal({ email: '', orderBy: '' });
+  readonly adminForm = form(this.model);
   adminSearch: AdminSearch = {} as AdminSearch;
   private isFirstSwitch = true;
   // Absent until the first page of results has been rendered.
@@ -82,48 +79,42 @@ export class AdminComponent implements OnInit {
   }
 
   search(page: number): void {
-    if (this.adminForm.valid) {
-      this.loading.set(true);
-      this.setAdminForm();
-      if (this.isUserMode()) {
-        this.adminService
-          .getAllUsers(this.adminSearch, page)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe({
-            next: (users: User[]) => {
-              this.users.set(users);
-              this.searchDone(page);
-            },
-            error: () => this.loading.set(false),
-          });
-      } else {
-        this.adminService
-          .getAllDeletedAccounts(this.adminSearch, page)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe({
-            next: (deletedAccounts: DeletedAccount[]) => {
-              this.deletedAccounts.set(deletedAccounts);
-              this.searchDone(page);
-            },
-            error: () => this.loading.set(false),
-          });
-      }
+    this.loading.set(true);
+    this.setAdminForm();
+    if (this.isUserMode()) {
+      this.adminService
+        .getAllUsers(this.adminSearch, page)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (users: User[]) => {
+            this.users.set(users);
+            this.searchDone(page);
+          },
+          error: () => this.loading.set(false),
+        });
+    } else {
+      this.adminService
+        .getAllDeletedAccounts(this.adminSearch, page)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (deletedAccounts: DeletedAccount[]) => {
+            this.deletedAccounts.set(deletedAccounts);
+            this.searchDone(page);
+          },
+          error: () => this.loading.set(false),
+        });
     }
   }
 
   focusOut(page: number): void {
-    if (
-      (this.adminForm.get('email')?.value &&
-        this.adminForm.get('email')?.value !== '') ||
-      this.searched()
-    ) {
+    if (this.model().email || this.searched()) {
       this.search(page);
     }
   }
 
   setAdminForm(): void {
-    this.adminSearch.email = this.adminForm.get('email')?.value;
-    this.adminSearch.orderBy = this.adminForm.get('orderBy')?.value;
+    this.adminSearch.email = this.model().email;
+    this.adminSearch.orderBy = this.model().orderBy;
   }
 
   deleteUser(userToDelete: User): void {

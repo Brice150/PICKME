@@ -3,15 +3,10 @@ import {
   Component,
   inject,
   input,
-  OnInit,
   output,
+  linkedSignal,
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { form, FormField, maxLength, minLength } from '@angular/forms/signals';
 import { fieldError } from '../../core/utils/field-error';
 import { User } from '../../core/interfaces/user';
 import { ConnectService } from '../../core/services/connect.service';
@@ -19,26 +14,22 @@ import { ConnectService } from '../../core/services/connect.service';
 @Component({
   selector: 'app-description',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [FormField],
   templateUrl: './description.component.html',
   styleUrl: './description.component.css',
 })
-export class DescriptionComponent implements OnInit {
-  private readonly fb = inject(FormBuilder);
+export class DescriptionComponent {
   private readonly connectService = inject(ConnectService);
 
   readonly user = input.required<User>();
-  descriptionForm!: FormGroup;
+  readonly model = linkedSignal(() => ({
+    description: this.user().description ?? '',
+  }));
+  readonly descriptionForm = form(this.model, (path) => {
+    minLength(path.description, 2);
+    maxLength(path.description, 500);
+  });
   readonly updateEvent = output<string>();
-
-  ngOnInit(): void {
-    this.descriptionForm = this.fb.group({
-      description: [
-        this.user().description,
-        [Validators.minLength(2), Validators.maxLength(500)],
-      ],
-    });
-  }
 
   updateDescription(): void {
     this.setDescription();
@@ -48,8 +39,8 @@ export class DescriptionComponent implements OnInit {
   setDescription(): void {
     const user = this.user();
     if (user) {
-      user.description = this.descriptionForm.get('description')?.value;
-      this.descriptionForm.markAsPristine();
+      user.description = this.model().description;
+      this.descriptionForm().reset();
     }
   }
 
@@ -57,12 +48,11 @@ export class DescriptionComponent implements OnInit {
     const user = this.user();
     if (user) {
       user.description = this.connectService.connectedUser()!.description;
-      this.descriptionForm.get('description')?.setValue(user.description);
-      this.descriptionForm.markAsPristine();
+      this.descriptionForm().reset({ description: user.description ?? '' });
     }
   }
 
   error(): string | undefined {
-    return fieldError(this.descriptionForm.get('description'), 'Description');
+    return fieldError(this.descriptionForm.description(), 'Description');
   }
 }

@@ -118,7 +118,7 @@
         }
       </div>
 
-      <form [formGroup]="messageForm" (ngSubmit)="submit()">
+      <form novalidate (submit)="$event.preventDefault(); submit()">
         @if (isModifying()) {
           <div class="editing">
             <span
@@ -129,7 +129,7 @@
               type="button"
               class="ui-btn ui-btn-ghost-danger"
               title="Delete"
-              [disabled]="messageForm.dirty"
+              [disabled]="messageForm().dirty()"
               (click)="openDialog()"
             >
               <i class="bx bx-trash" aria-hidden="true"></i> Delete
@@ -147,11 +147,10 @@
         <div class="composer">
           <div class="control">
             <textarea
-              formControlName="content"
+              [formField]="messageForm.content"
               rows="1"
               aria-label="Message"
               placeholder="Write a message…"
-              [attr.maxlength]="maxLength"
               (keydown.enter)="onEnter($event)"
             ></textarea>
           </div>
@@ -161,7 +160,8 @@
             [title]="isModifying() ? 'Update' : 'Send'"
             [attr.aria-label]="isModifying() ? 'Update' : 'Send'"
             [disabled]="
-              messageForm.invalid || (isModifying() && !messageForm.dirty)
+              messageForm().invalid() ||
+              (isModifying() && !messageForm().dirty())
             "
           >
             <i
@@ -170,9 +170,9 @@
             ></i>
           </button>
         </div>
-        @if ((messageForm.value.content?.length ?? 0) > maxLength - 80) {
+        @if (model().content.length > maxLength - 80) {
           <span class="field-hint"
-            >{{ messageForm.value.content.length }} / {{ maxLength }}</span
+            >{{ model().content.length }} / {{ maxLength }}</span
           >
         }
       </form>

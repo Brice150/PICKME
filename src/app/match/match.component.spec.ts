@@ -155,7 +155,7 @@ describe('MatchComponent', () => {
     expect(text()).toContain('Break the ice with Alice');
     component.useIcebreaker(component.icebreakers[0]);
 
-    expect(component.messageForm.value.content).toBe(component.icebreakers[0]);
+    expect(component.model().content).toBe(component.icebreakers[0]);
   });
 
   it('ignores the answer for a conversation left in the meantime', () => {
@@ -214,7 +214,7 @@ describe('MatchComponent', () => {
     open(alice);
     const sent = message(9, 'Me', 'hi');
     matchService.addMessage.mockReturnValue(of(sent));
-    component.messageForm.setValue({ content: 'hi' });
+    component.model.set({ content: 'hi' });
 
     component.submit();
 
@@ -261,7 +261,7 @@ describe('MatchComponent', () => {
     start([alice]);
     open(alice);
     matchService.addMessage.mockReturnValue(of(message(9, 'Me', 'hi')));
-    component.messageForm.setValue({ content: 'hi' });
+    component.model.set({ content: 'hi' });
 
     component.onEnter(new KeyboardEvent('keydown', { shiftKey: true }));
     expect(matchService.addMessage).not.toHaveBeenCalled();
@@ -271,7 +271,7 @@ describe('MatchComponent', () => {
   });
 
   it('sends nothing while the message is too short', () => {
-    component.messageForm.setValue({ content: 'h' });
+    component.model.set({ content: 'h' });
 
     component.submit();
 
@@ -292,7 +292,7 @@ describe('MatchComponent', () => {
 
     component.unModifyMessage();
     expect(component.updatedMessage()).toBeUndefined();
-    expect(component.messageForm.value.content).toBe('');
+    expect(component.model().content).toBe('');
   });
 
   it('applies the new content of an edited message', () => {
@@ -304,7 +304,7 @@ describe('MatchComponent', () => {
     fixture.detectChanges();
     expect(text()).toContain('Editing your message');
     matchService.updateMessage.mockReturnValue(of(message(2, 'Me', 'hello')));
-    component.messageForm.setValue({ content: 'hello' });
+    component.model.set({ content: 'hello' });
 
     component.submit();
 

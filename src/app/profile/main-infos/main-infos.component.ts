@@ -3,15 +3,18 @@ import {
   Component,
   inject,
   input,
-  OnInit,
   output,
+  linkedSignal,
 } from '@angular/core';
 import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+  max,
+  min,
+} from '@angular/forms/signals';
 import { SliderComponent } from '@brice150/socle-ui/slider';
 import { fieldError } from '../../core/utils/field-error';
 import { User } from '../../core/interfaces/user';
@@ -20,43 +23,35 @@ import { ConnectService } from '../../core/services/connect.service';
 @Component({
   selector: 'app-main-infos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SliderComponent],
+  imports: [FormField, SliderComponent],
   templateUrl: './main-infos.component.html',
   styleUrl: './main-infos.component.css',
 })
-export class MainInfosComponent implements OnInit {
-  private readonly fb = inject(FormBuilder);
+export class MainInfosComponent {
   private readonly connectService = inject(ConnectService);
 
   readonly user = input.required<User>();
-  mainInfosForm!: FormGroup;
+  readonly model = linkedSignal(() => {
+    const user = this.user();
+    return {
+      nickname: user.nickname,
+      job: user.job,
+      distanceSearch: user.geolocation?.distanceSearch ?? 100,
+      height: user.height ?? 170,
+    };
+  });
+  readonly mainInfosForm = form(this.model, (path) => {
+    for (const text of [path.nickname, path.job]) {
+      required(text);
+      minLength(text, 2);
+      maxLength(text, 30);
+    }
+    required(path.distanceSearch);
+    min(path.distanceSearch, 10);
+    max(path.distanceSearch, 500);
+    required(path.height);
+  });
   readonly updateEvent = output<string>();
-
-  ngOnInit(): void {
-    this.mainInfosForm = this.fb.group({
-      nickname: [
-        this.user().nickname,
-        [
-          Validators.required,
-          Validators.maxLength(30),
-          Validators.minLength(2),
-        ],
-      ],
-      job: [
-        this.user().job,
-        [
-          Validators.required,
-          Validators.maxLength(30),
-          Validators.minLength(2),
-        ],
-      ],
-      distanceSearch: [
-        this.user().geolocation?.distanceSearch,
-        [Validators.required],
-      ],
-      height: [this.user().height ?? 170, Validators.required],
-    });
-  }
 
   updateMainInfos(): void {
     this.setMainInfos();
@@ -66,12 +61,12 @@ export class MainInfosComponent implements OnInit {
   setMainInfos(): void {
     const user = this.user();
     if (user) {
-      user.nickname = this.mainInfosForm.get('nickname')?.value;
-      user.job = this.mainInfosForm.get('job')?.value;
-      user.geolocation.distanceSearch =
-        this.mainInfosForm.get('distanceSearch')?.value;
-      user.height = this.mainInfosForm.get('height')?.value;
-      this.mainInfosForm.markAsPristine();
+      const { nickname, job, distanceSearch, height } = this.model();
+      user.nickname = nickname;
+      user.job = job;
+      user.geolocation.distanceSearch = distanceSearch;
+      user.height = height;
+      this.mainInfosForm().reset();
     }
   }
 
@@ -83,17 +78,16 @@ export class MainInfosComponent implements OnInit {
       user.job = connectedUser.job;
       user.geolocation.distanceSearch =
         connectedUser.geolocation?.distanceSearch;
-      this.mainInfosForm.patchValue({
+      this.mainInfosForm().reset({
         nickname: user.nickname,
         job: user.job,
-        distanceSearch: user.geolocation.distanceSearch,
-        height: user.height,
+        distanceSearch: user.geolocation.distanceSearch ?? 100,
+        height: user.height ?? 170,
       });
-      this.mainInfosForm.markAsPristine();
     }
   }
 
-  error(name: string, label: string): string | undefined {
-    return fieldError(this.mainInfosForm.get(name), label);
+  error(name: 'nickname' | 'job', label: string): string | undefined {
+    return fieldError(this.mainInfosForm[name](), label);
   }
 }

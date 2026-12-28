@@ -1,32 +1,30 @@
-import { AbstractControl } from '@angular/forms';
+import { FieldState } from '@angular/forms/signals';
+
+/** Messages of the rules a field can break, the first one found is shown. */
+const MESSAGES: [kind: string, message: (label: string) => string][] = [
+  ['required', (label) => `${label} is required`],
+  ['email', (label) => `${label} is invalid`],
+  ['minLength', (label) => `${label} is too short`],
+  ['maxLength', (label) => `${label} is too long`],
+  ['passwordMismatch', () => "Passwords don't match"],
+];
 
 /**
  * Message to show under a field, once the user has been through it.
  *
- * @param control control of the field
+ * @param field state of the field
  * @param label name of the field as the message words it
  */
 export function fieldError(
-  control: AbstractControl | null,
+  field: Pick<FieldState<unknown>, 'touched' | 'errors'>,
   label: string,
 ): string | undefined {
-  if (!control?.touched || !control.errors) {
+  const errors = field.errors();
+  if (!field.touched() || errors.length === 0) {
     return undefined;
   }
-  if (control.errors['required']) {
-    return `${label} is required`;
-  }
-  if (control.errors['email']) {
-    return `${label} is invalid`;
-  }
-  if (control.errors['minlength']) {
-    return `${label} is too short`;
-  }
-  if (control.errors['maxlength']) {
-    return `${label} is too long`;
-  }
-  if (control.errors['passwordMismatch']) {
-    return "Passwords don't match";
-  }
-  return `${label} is invalid`;
+  const found = MESSAGES.find(([kind]) =>
+    errors.some((error) => error.kind === kind),
+  );
+  return found ? found[1](label) : `${label} is invalid`;
 }

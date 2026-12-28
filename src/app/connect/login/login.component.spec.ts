@@ -22,7 +22,10 @@ describe('LoginComponent', () => {
 
   /** Fills the form with valid credentials. */
   function fillForm(): void {
-    component.loginForm.patchValue(credentials);
+    component.model.set({
+      email: credentials.email,
+      password: credentials.password!,
+    });
   }
 
   beforeEach(async () => {
@@ -43,20 +46,20 @@ describe('LoginComponent', () => {
   });
 
   it('opens on an empty form, hiding the password', () => {
-    expect(component.loginForm.value).toEqual({ email: '', password: '' });
+    expect(component.model()).toEqual({ email: '', password: '' });
     expect(component.hide()).toBe(true);
   });
 
   it('requires a well formed email', () => {
-    component.loginForm.get('email')?.setValue('not-an-email');
+    component.loginForm.email().value.set('not-an-email');
 
-    expect(component.loginForm.get('email')?.valid).toBe(false);
+    expect(component.loginForm.email().valid()).toBe(false);
   });
 
   it('requires a password of at least five characters', () => {
-    component.loginForm.get('password')?.setValue('abc');
+    component.loginForm.password().value.set('abc');
 
-    expect(component.loginForm.get('password')?.valid).toBe(false);
+    expect(component.loginForm.password().valid()).toBe(false);
   });
 
   it('does not call the API on an invalid form', () => {
@@ -113,7 +116,7 @@ describe('LoginComponent', () => {
   });
 
   it('explains what is wrong under a field left behind', () => {
-    component.loginForm.markAllAsTouched();
+    component.loginForm().markAsTouched();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Email is required');

@@ -1,13 +1,16 @@
 @if (!loading()) {
   <ui-stepper [steps]="steps" [current]="step()" />
 
-  <form [formGroup]="registerForm" (ngSubmit)="submit()" novalidate>
+  <form novalidate (submit)="$event.preventDefault(); submit()">
     @if (step() === 0) {
-      <div [formGroup]="firstFormGroup">
+      <div>
         <div class="field" [class.is-invalid]="error('nickname', 'Nickname')">
           <label for="register-nickname">Nickname</label>
           <div class="control">
-            <input id="register-nickname" formControlName="nickname" />
+            <input
+              id="register-nickname"
+              [formField]="registerForm.about.nickname"
+            />
           </div>
           @if (error('nickname', 'Nickname'); as message) {
             <span class="field-error">{{ message }}</span>
@@ -16,7 +19,7 @@
         <div class="field" [class.is-invalid]="error('job', 'Job')">
           <label for="register-job">Job</label>
           <div class="control">
-            <input id="register-job" formControlName="job" />
+            <input id="register-job" [formField]="registerForm.about.job" />
           </div>
           @if (error('job', 'Job'); as message) {
             <span class="field-error">{{ message }}</span>
@@ -31,7 +34,7 @@
             <input
               id="register-birth"
               type="date"
-              formControlName="birthDate"
+              [formField]="registerForm.about.birthDate"
               [max]="maxBirthDate"
               autocomplete="bday"
             />
@@ -46,23 +49,21 @@
           class="field"
           label="Max Distance"
           unit="km"
-          [min]="10"
-          [max]="500"
           [step]="10"
-          formControlName="distanceSearch"
+          [formField]="registerForm.about.distanceSearch"
         />
       </div>
     }
 
     @if (step() === 1) {
-      <div [formGroup]="secondFormGroup">
+      <div>
         <div class="field">
           <span class="field-label">I am</span>
           <ui-segmented
             label="Gender"
             [block]="true"
             [options]="genders"
-            [value]="secondFormGroup.value.gender"
+            [value]="model().search.gender"
             (valueChange)="choose('gender', $event)"
           />
           @if (error('gender', 'Gender'); as message) {
@@ -75,7 +76,7 @@
             label="Gender Search"
             [block]="true"
             [options]="genders"
-            [value]="secondFormGroup.value.genderSearch"
+            [value]="model().search.genderSearch"
             (valueChange)="choose('genderSearch', $event)"
           />
           @if (error('genderSearch', 'Gender Search'); as message) {
@@ -86,30 +87,26 @@
           class="field"
           label="Minimum age"
           unit="years"
-          [min]="18"
-          [max]="80"
-          formControlName="minAge"
+          [formField]="registerForm.search.minAge"
         />
         <ui-slider
           class="field"
           label="Maximum age"
           unit="years"
-          [min]="18"
-          [max]="80"
-          formControlName="maxAge"
+          [formField]="registerForm.search.maxAge"
         />
       </div>
     }
 
     @if (step() === 2) {
-      <div [formGroup]="thirdFormGroup">
+      <div>
         <div class="field" [class.is-invalid]="error('email', 'Email')">
           <label for="register-email">Email</label>
           <div class="control">
             <input
               id="register-email"
               type="email"
-              formControlName="email"
+              [formField]="registerForm.account.email"
               autocomplete="email"
             />
           </div>
@@ -123,7 +120,7 @@
             <input
               id="register-password"
               [type]="hide() ? 'password' : 'text'"
-              formControlName="password"
+              [formField]="registerForm.account.password"
               autocomplete="new-password"
             />
             <button
@@ -152,7 +149,7 @@
             <input
               id="register-confirmation"
               [type]="hideDuplicate() ? 'password' : 'text'"
-              formControlName="passwordDuplicate"
+              [formField]="registerForm.account.passwordDuplicate"
               autocomplete="new-password"
             />
             <button
@@ -189,9 +186,8 @@
           class="ui-btn btn-brand next"
           title="Register"
           [disabled]="
-            registerForm.invalid ||
-            thirdFormGroup.value.password !==
-              thirdFormGroup.value.passwordDuplicate
+            registerForm().invalid() ||
+            model().account.password !== model().account.passwordDuplicate
           "
         >
           Register

@@ -11,11 +11,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { SpinnerComponent } from '@brice150/socle-ui/spinner';
 import { EMPTY, Subject, catchError, map, startWith, switchMap } from 'rxjs';
@@ -36,7 +37,7 @@ export const MESSAGE_MAX_LENGTH = 500;
   selector: 'app-match',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormField,
     RouterLink,
     MatchCardComponent,
     MessageComponent,
@@ -48,7 +49,6 @@ export const MESSAGE_MAX_LENGTH = 500;
 export class MatchComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly dialogService = inject(DialogService);
-  private readonly fb = inject(FormBuilder);
   private readonly matchService = inject(MatchService);
   private readonly notificationService = inject(NotificationService);
   private readonly selectService = inject(SelectService);
@@ -60,15 +60,11 @@ export class MatchComponent implements OnInit {
     'I liked your profile 🙂',
     'What do you do for fun?',
   ];
-  readonly messageForm: FormGroup = this.fb.group({
-    content: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(MESSAGE_MAX_LENGTH),
-        Validators.minLength(2),
-      ],
-    ],
+  readonly model = signal({ content: '' });
+  readonly messageForm = form(this.model, (path) => {
+    required(path.content);
+    minLength(path.content, 2);
+    maxLength(path.content, MESSAGE_MAX_LENGTH);
   });
 
   readonly search = signal('');
@@ -227,8 +223,8 @@ export class MatchComponent implements OnInit {
   }
 
   useIcebreaker(text: string): void {
-    this.messageForm.setValue({ content: text });
-    this.messageForm.markAsDirty();
+    this.model.set({ content: text });
+    this.messageForm().markAsDirty();
   }
 
   modifyMessage(message: Message): void {
@@ -237,13 +233,13 @@ export class MatchComponent implements OnInit {
       message.content
     ) {
       this.updatedMessage.set(message);
-      this.messageForm.reset({ content: message.content });
+      this.messageForm().reset({ content: message.content });
     }
   }
 
   unModifyMessage(): void {
     this.updatedMessage.set(undefined);
-    this.messageForm.reset({ content: '' });
+    this.messageForm().reset({ content: '' });
   }
 
   /** Enter sends, Shift and Enter goes to the next line. */
@@ -256,13 +252,13 @@ export class MatchComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.messageForm.invalid) {
+    if (this.messageForm().invalid()) {
       return;
     }
     if (this.isModifying()) {
-      this.updateMessage(this.messageForm.value);
+      this.updateMessage({ ...this.model() } as Message);
     } else {
-      this.sendMessage(this.messageForm.value);
+      this.sendMessage({ ...this.model() } as Message);
     }
   }
 

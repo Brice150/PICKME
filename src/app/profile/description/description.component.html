@@ -1,23 +1,20 @@
-<form [formGroup]="descriptionForm" (ngSubmit)="updateDescription()">
+<form novalidate (submit)="$event.preventDefault(); updateDescription()">
   <div class="field" [class.is-invalid]="error()">
     <label for="profile-description">Description</label>
     <div class="control">
       <textarea
         id="profile-description"
-        formControlName="description"
+        [formField]="descriptionForm.description"
         rows="4"
-        maxlength="500"
         placeholder="A few words about you, what you like, what you are looking for…"
       ></textarea>
     </div>
     @if (error(); as message) {
       <span class="field-error">{{ message }}</span>
     }
-    <span class="field-hint"
-      >{{ descriptionForm.value.description?.length ?? 0 }} / 500</span
-    >
+    <span class="field-hint">{{ model().description.length }} / 500</span>
   </div>
-  @if (descriptionForm.dirty) {
+  @if (descriptionForm().dirty()) {
     <div class="form-actions">
       <button type="button" class="ui-btn" title="Cancel" (click)="cancel()">
         Cancel
@@ -26,7 +23,7 @@
         type="submit"
         class="ui-btn btn-brand"
         title="Update"
-        [disabled]="descriptionForm.invalid"
+        [disabled]="descriptionForm().invalid()"
       >
         Save
       </button>

@@ -1,8 +1,8 @@
-<form [formGroup]="mainInfosForm" (ngSubmit)="updateMainInfos()">
+<form novalidate (submit)="$event.preventDefault(); updateMainInfos()">
   <div class="field" [class.is-invalid]="error('nickname', 'Nickname')">
     <label for="profile-nickname">Nickname</label>
     <div class="control">
-      <input id="profile-nickname" formControlName="nickname" />
+      <input id="profile-nickname" [formField]="mainInfosForm.nickname" />
     </div>
     @if (error('nickname', 'Nickname'); as message) {
       <span class="field-error">{{ message }}</span>
@@ -11,7 +11,7 @@
   <div class="field" [class.is-invalid]="error('job', 'Job')">
     <label for="profile-job">Job</label>
     <div class="control">
-      <input id="profile-job" formControlName="job" />
+      <input id="profile-job" [formField]="mainInfosForm.job" />
     </div>
     @if (error('job', 'Job'); as message) {
       <span class="field-error">{{ message }}</span>
@@ -21,20 +21,16 @@
     class="field"
     label="Max Distance"
     unit="km"
-    [min]="10"
-    [max]="500"
     [step]="10"
-    formControlName="distanceSearch"
+    [formField]="mainInfosForm.distanceSearch"
   />
   <ui-slider
     class="field"
     label="Height"
     unit="cm"
-    [min]="140"
-    [max]="220"
-    formControlName="height"
+    [formField]="mainInfosForm.height"
   />
-  @if (mainInfosForm.dirty) {
+  @if (mainInfosForm().dirty()) {
     <div class="form-actions">
       <button type="button" class="ui-btn" title="Cancel" (click)="cancel()">
         Cancel
@@ -43,7 +39,7 @@
         type="submit"
         class="ui-btn btn-brand"
         title="Update"
-        [disabled]="mainInfosForm.invalid"
+        [disabled]="mainInfosForm().invalid()"
       >
         Save
       </button>

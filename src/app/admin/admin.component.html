@@ -30,7 +30,7 @@
     </button>
   </div>
 
-  <form [formGroup]="adminForm" (ngSubmit)="search(0)">
+  <form novalidate (submit)="$event.preventDefault(); search(0)">
     <div class="field">
       <label for="admin-email">Email</label>
       <div class="control">
@@ -38,7 +38,7 @@
         <input
           id="admin-email"
           type="search"
-          formControlName="email"
+          [formField]="adminForm.email"
           (focusout)="focusOut(0)"
         />
       </div>
@@ -46,7 +46,11 @@
     <div class="field">
       <label for="admin-order">Order By</label>
       <div class="control">
-        <select id="admin-order" formControlName="orderBy" (change)="search(0)">
+        <select
+          id="admin-order"
+          [formField]="adminForm.orderBy"
+          (change)="search(0)"
+        >
           <option value="">Date</option>
           <option value="totalDislikes">Dislikes</option>
           <option value="totalLikes">Likes</option>
