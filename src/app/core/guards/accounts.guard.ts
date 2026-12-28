@@ -10,7 +10,7 @@ export const ACCOUNTS_ENABLED = new InjectionToken<boolean>(
 
 /**
  * Keeps the screens that need the API out of reach of the showcase: the visitor lands on the sign in
- * page, which says accounts are closed.
+ * page, which says accounts are paused.
  */
 export const accountsGuard: CanActivateFn = () =>
   inject(ACCOUNTS_ENABLED) || inject(Router).createUrlTree(['/connect']);

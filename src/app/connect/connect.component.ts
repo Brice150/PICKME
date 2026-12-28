@@ -22,7 +22,7 @@ import { RegisterComponent } from './register/register.component';
 export class ConnectComponent {
   readonly imagePath = environment.imagePath;
   readonly version = APP_VERSION;
-  /** Without an API, the page only says that accounts are closed. */
+  /** Without an API, the page only says that accounts are paused. */
   readonly accountsEnabled = inject(ACCOUNTS_ENABLED);
   readonly tabs = [
     { value: 'login', label: 'Login' },

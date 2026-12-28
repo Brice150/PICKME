@@ -8,9 +8,9 @@
     </h1>
     <p>Swipe, match and start the conversation.</p>
     <div class="collage" aria-hidden="true">
-      <img [src]="imagePath + 'woman-select-demo/Picture1.webp'" alt="" />
-      <img [src]="imagePath + 'man-select-demo/Picture2.webp'" alt="" />
-      <img [src]="imagePath + 'woman-select-demo/Picture3.webp'" alt="" />
+      <img [src]="imagePath + 'people/alice/1.webp'" alt="" />
+      <img [src]="imagePath + 'people/leo/1.webp'" alt="" />
+      <img [src]="imagePath + 'people/emma/1.webp'" alt="" />
     </div>
   </section>
 
@@ -31,13 +31,13 @@
     } @else {
       <div class="closed">
         <i class="bx bx-lock-alt" aria-hidden="true"></i>
-        <h2>Sign-ups are closed for now</h2>
+        <h2>Sign-ups and sign-ins are paused</h2>
         <p>
-          Creating an account and signing in are not available online. You can
-          try the demo, or run the whole project on your machine.
+          We are upgrading our servers to get PickMe ready for what comes next.
+          Accounts will be back once it is done. In the meantime, the demo is
+          open.
         </p>
         <a class="ui-btn btn-brand" routerLink="/demo">Try the demo</a>
-        <a class="ui-btn" routerLink="/" fragment="run">Run it locally</a>
       </div>
     }
     <p class="foot">

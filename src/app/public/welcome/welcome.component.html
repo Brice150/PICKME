@@ -23,19 +23,18 @@
         <a class="ui-btn btn-brand ui-btn-lg" routerLink="/demo">
           Try the demo
         </a>
-        <a class="ui-btn ui-btn-lg" routerLink="/" fragment="run">
-          Run it locally
-        </a>
       }
     </div>
     @if (!accountsEnabled) {
-      <p class="closed-note">Sign-ups are closed for now.</p>
+      <p class="closed-note">
+        Sign-ups are paused while we upgrade our servers.
+      </p>
     }
   </div>
   <div class="collage" aria-hidden="true">
-    <img [src]="imagePath + 'woman-select-demo/Picture1.webp'" alt="" />
-    <img [src]="imagePath + 'man-select-demo/Picture2.webp'" alt="" />
-    <img [src]="imagePath + 'woman-select-demo/Picture3.webp'" alt="" />
+    <img [src]="imagePath + 'people/alice/1.webp'" alt="" />
+    <img [src]="imagePath + 'people/leo/1.webp'" alt="" />
+    <img [src]="imagePath + 'people/emma/1.webp'" alt="" />
   </div>
 </section>
 
@@ -66,17 +65,5 @@
     }
   </ol>
 </section>
-
-@if (!accountsEnabled) {
-  <section class="page page-narrow" id="run">
-    <h2>Run it on your machine</h2>
-    <p class="centered">
-      This online version is a showcase: accounts are closed. The whole
-      application, Angular front end and Java API, runs locally with Java 21,
-      Node 22 and Docker.
-    </p>
-    <pre class="panel"><code>{{ commands }}</code></pre>
-  </section>
-}
 
 <app-public-footer />

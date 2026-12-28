@@ -131,21 +131,6 @@ h3 {
   font-weight: 700;
 }
 
-.centered {
-  color: var(--text-muted);
-  text-align: center;
-}
-
-#run {
-  scroll-margin-top: var(--header-height);
-}
-
-pre {
-  overflow-x: auto;
-  font-size: 13px;
-  line-height: 1.8;
-}
-
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: 1fr;

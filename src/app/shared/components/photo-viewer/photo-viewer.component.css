@@ -62,8 +62,9 @@ img {
   opacity: 1;
 }
 
+/* A side with nowhere to go lets the press through, so that it can still drag the card. */
 .zone:disabled {
-  cursor: default;
+  pointer-events: none;
 }
 
 .zone:disabled i {
