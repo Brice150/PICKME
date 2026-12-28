@@ -48,27 +48,6 @@ updates:
           - minor
           - patch
 
-  - package-ecosystem: maven
-    directory: /backend
-    schedule:
-      interval: monthly
-    open-pull-requests-limit: 3
-    # Same reasoning as Angular: a Spring Boot major carries breaking changes across the starters
-    # and is upgraded deliberately, not merged from a bot.
-    ignore:
-      - dependency-name: 'org.springframework*'
-        update-types: ['version-update:semver-major']
-    groups:
-      spring:
-        patterns:
-          - 'org.springframework*'
-      minor-and-patch:
-        patterns:
-          - '*'
-        update-types:
-          - minor
-          - patch
-
   - package-ecosystem: github-actions
     directory: /
     schedule:
