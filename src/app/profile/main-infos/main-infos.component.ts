@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  input,
-  output,
-  linkedSignal,
-} from '@angular/core';
+import { Component, inject, input, output, linkedSignal } from '@angular/core';
 import {
   form,
   FormField,
@@ -22,7 +15,6 @@ import { ConnectService } from '../../core/services/connect.service';
 
 @Component({
   selector: 'app-main-infos',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormField, SliderComponent],
   templateUrl: './main-infos.component.html',
   styleUrl: './main-infos.component.css',

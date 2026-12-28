@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { Gender } from '../core/enums/gender';
@@ -17,7 +11,6 @@ import { ALBUMS } from '../public/demo/sample-albums';
 
 @Component({
   selector: 'app-tour',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tour.component.html',
   styleUrl: './tour.component.css',
 })

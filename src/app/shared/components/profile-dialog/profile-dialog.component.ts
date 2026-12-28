@@ -1,12 +1,5 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Picture } from '../../../core/interfaces/picture';
 import { User } from '../../../core/interfaces/user';
 import { SelectService } from '../../../core/services/select.service';
@@ -26,7 +19,6 @@ export type ProfileAction = 'like' | 'dislike' | 'delete';
 
 @Component({
   selector: 'app-profile-dialog',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgePipe, PhotoViewerComponent],
   templateUrl: './profile-dialog.component.html',
   styleUrl: './profile-dialog.component.css',

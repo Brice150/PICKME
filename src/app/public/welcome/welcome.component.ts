@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { ACCOUNTS_ENABLED } from '../../core/guards/accounts.guard';
@@ -8,7 +8,6 @@ import { PublicHeaderComponent } from '../header/public-header.component';
 
 @Component({
   selector: 'app-welcome',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, PublicHeaderComponent, PublicFooterComponent],
   templateUrl: './welcome.component.html',
   styleUrl: './welcome.component.css',

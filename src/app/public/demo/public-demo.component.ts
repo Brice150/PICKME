@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Message } from '../../core/interfaces/message';
 import { User } from '../../core/interfaces/user';
@@ -28,7 +21,6 @@ const REPLIES = [
 /** The swipe and the conversation, on invented profiles: nothing leaves the browser. */
 @Component({
   selector: 'app-public-demo',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, PublicHeaderComponent, CardComponent, MessageComponent],
   templateUrl: './public-demo.component.html',
   styleUrl: './public-demo.component.css',

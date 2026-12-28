@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -28,7 +27,6 @@ export type Decision = 'like' | 'dislike';
 
 @Component({
   selector: 'app-card',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgePipe, PhotoViewerComponent],
   templateUrl: './card.component.html',
   styleUrl: './card.component.css',

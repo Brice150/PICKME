@@ -1,17 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { Match } from '../../core/interfaces/match';
 import { pictureUrl } from '../../core/utils/picture-url';
 import { CustomDatePipe } from '../../shared/pipes/custom-date.pipe';
 
 @Component({
   selector: 'app-match-card',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CustomDatePipe],
   templateUrl: './match-card.component.html',
   styleUrl: './match-card.component.css',

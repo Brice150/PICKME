@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AdminSearch } from '../interfaces/admin-search';
@@ -7,9 +7,7 @@ import { AdminStats } from '../interfaces/admin-stats';
 import { DeletedAccount } from '../interfaces/deleted-account';
 import { User } from '../interfaces/user';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class AdminService {
   private readonly http = inject(HttpClient);
   private readonly apiServerUrl = environment.apiBaseUrl;

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   OnInit,
@@ -22,7 +21,6 @@ import { AdminStats } from '../core/interfaces/admin-stats';
 
 @Component({
   selector: 'app-admin',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     UserCardComponent,
     FormField,

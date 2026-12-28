@@ -1,16 +1,9 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { Message } from '../../core/interfaces/message';
 
 @Component({
   selector: 'app-message',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe],
   templateUrl: './message.component.html',
   styleUrl: './message.component.css',

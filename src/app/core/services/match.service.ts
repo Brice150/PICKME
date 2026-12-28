@@ -1,13 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Match } from '../interfaces/match';
 import { Message } from '../interfaces/message';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class MatchService {
   private readonly http = inject(HttpClient);
   private readonly apiServerUrl = environment.apiBaseUrl;

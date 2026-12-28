@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { inject, PLATFORM_ID, Service } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 interface NetworkInformation extends EventTarget {
@@ -12,9 +12,7 @@ interface NavigatorWithConnection extends Navigator {
   connection?: NetworkInformation;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class ConnectionService {
   private static readonly MIN_DOWNLINK_MBPS = 1.5;
 

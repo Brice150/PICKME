@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { fieldError } from '../../core/utils/field-error';
 import { passwordRules } from '../../core/utils/password-rules';
@@ -14,7 +7,6 @@ import { ConnectService } from '../../core/services/connect.service';
 
 @Component({
   selector: 'app-password',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormField],
   templateUrl: './password.component.html',
   styleUrl: './password.component.css',

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -35,7 +34,6 @@ export const MESSAGE_MAX_LENGTH = 500;
 
 @Component({
   selector: 'app-match',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormField,
     RouterLink,

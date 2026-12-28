@@ -1,16 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  linkedSignal,
-} from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { pictureUrl } from '../../../core/utils/picture-url';
 
 /** One photo at a time, an arrow on each side leading to the previous and the next one. */
 @Component({
   selector: 'app-photo-viewer',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './photo-viewer.component.html',
   styleUrl: './photo-viewer.component.css',
 })

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
@@ -24,7 +23,6 @@ export const MAX_PICTURES = 6;
 
 @Component({
   selector: 'app-pictures',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PictureComponent, SpinnerComponent],
   templateUrl: './pictures.component.html',
   styleUrl: './pictures.component.css',

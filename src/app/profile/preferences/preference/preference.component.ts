@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   inject,
@@ -18,7 +17,6 @@ type PreferenceValues = Record<PreferenceName, string | undefined>;
 /** One question about a way of life. An answer is saved as soon as it is picked. */
 @Component({
   selector: 'app-preference',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './preference.component.html',
   styleUrl: './preference.component.css',
 })

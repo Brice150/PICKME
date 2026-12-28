@@ -1,12 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConnectService } from '../core/services/connect.service';
 import { APP_VERSION, ChangeType, RELEASES } from './releases';
 
 @Component({
   selector: 'app-changelog',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink],
   templateUrl: './changelog.component.html',
   styleUrl: './changelog.component.css',

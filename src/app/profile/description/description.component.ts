@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  input,
-  output,
-  linkedSignal,
-} from '@angular/core';
+import { Component, inject, input, output, linkedSignal } from '@angular/core';
 import { form, FormField, maxLength, minLength } from '@angular/forms/signals';
 import { fieldError } from '../../core/utils/field-error';
 import { User } from '../../core/interfaces/user';
@@ -13,7 +6,6 @@ import { ConnectService } from '../../core/services/connect.service';
 
 @Component({
   selector: 'app-description',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormField],
   templateUrl: './description.component.html',
   styleUrl: './description.component.css',

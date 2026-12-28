@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   OnInit,
@@ -22,7 +21,6 @@ const REFILL_THRESHOLD = 3;
 
 @Component({
   selector: 'app-select',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CardComponent, SpinnerComponent, RouterLink],
   templateUrl: './select.component.html',
   styleUrl: './select.component.css',

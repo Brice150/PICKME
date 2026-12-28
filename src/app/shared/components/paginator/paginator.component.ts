@@ -1,14 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 
 @Component({
   selector: 'app-paginator',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './paginator.component.html',
   styleUrl: './paginator.component.css',
 })

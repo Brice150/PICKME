@@ -1,16 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { Notification } from '../../../core/interfaces/notification';
 import { CustomDatePipe } from '../../../shared/pipes/custom-date.pipe';
 
 @Component({
   selector: 'app-notification',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CustomDatePipe],
   templateUrl: './notification.component.html',
   styleUrl: './notification.component.css',

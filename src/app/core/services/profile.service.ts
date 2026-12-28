@@ -1,13 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Picture } from '../interfaces/picture';
 import { User } from '../interfaces/user';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class ProfileService {
   private readonly http = inject(HttpClient);
   private readonly apiServerUrl = environment.apiBaseUrl;
