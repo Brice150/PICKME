@@ -55,5 +55,6 @@ jobs:
 
       - run: >
           npx --yes firebase-tools@14 deploy
+          --project pick-me-site
           --only hosting
           --non-interactive
