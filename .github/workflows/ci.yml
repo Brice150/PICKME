@@ -41,7 +41,11 @@ jobs:
     # Safety net: a stuck run stops instead of burning 6 hours of minutes.
     timeout-minutes: 20
     steps:
+      # Two commits: the first parent of the merge commit is the base of the
+      # pull request, from which the affected tests are worked out.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@v7
         with:
@@ -69,13 +73,19 @@ jobs:
           restore-keys: |
             angular-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      # A pull request gets the fast checks only. The tests are run locally
-      # before pushing, or by hand from the Actions tab.
+      # A pull request runs only the specs of the changed files and of what
+      # imports them. A run started by hand runs the whole suite.
       - name: Check formatting
         run: npm run format:check
 
       - name: Lint
         run: npm run lint
+
+      - name: Test the changed files
+        if: github.event_name == 'pull_request'
+        run: npm run test:affected
+        env:
+          TEST_BASE: HEAD^1
 
       - name: Test
         if: github.event_name == 'workflow_dispatch'

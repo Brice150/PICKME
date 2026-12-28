@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false",
+    "test:affected": "node scripts/test-affected.mjs",
     "lint": "ng lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

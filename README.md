@@ -202,8 +202,8 @@ plus finement qu’istanbul ne le faisait sous Karma.
 
 Les vérifications tournent sur les pull requests prêtes (pas les brouillons) :
 
-- **Frontend** : formatage Prettier, ESLint et build. Les tests Vitest et les parcours
-  Playwright se lancent en local, ou à la main depuis l’onglet Actions
+- **Frontend** : formatage Prettier, ESLint, tests Vitest des fichiers touchés et build. La suite
+  complète et les parcours Playwright se lancent en local, ou à la main depuis l’onglet Actions
 - **Backend** : seulement si `backend/` change, suite de tests complète et contrôle de
   couverture
 
