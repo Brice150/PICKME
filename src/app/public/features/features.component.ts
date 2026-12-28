@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -8,7 +9,12 @@ import { FEATURES } from './feature-content';
 
 @Component({
   selector: 'app-features',
-  imports: [RouterLink, PublicHeaderComponent, PublicFooterComponent],
+  imports: [
+    RouterLink,
+    PublicHeaderComponent,
+    PublicFooterComponent,
+    NgOptimizedImage,
+  ],
   templateUrl: './features.component.html',
   styleUrl: './features.component.css',
 })

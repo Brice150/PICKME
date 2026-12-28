@@ -8,9 +8,27 @@
     </h1>
     <p>Swipe, match and start the conversation.</p>
     <div class="collage" aria-hidden="true">
-      <img [src]="imagePath + 'people/alice/40545878.webp'" alt="" />
-      <img [src]="imagePath + 'people/leo/7460150.webp'" alt="" />
-      <img [src]="imagePath + 'people/emma/27949867.webp'" alt="" />
+      <img
+        [ngSrc]="imagePath + 'people/alice/40545878.webp'"
+        alt=""
+        width="900"
+        height="1200"
+        priority
+      />
+      <img
+        [ngSrc]="imagePath + 'people/leo/7460150.webp'"
+        alt=""
+        width="900"
+        height="1200"
+        loading="eager"
+      />
+      <img
+        [ngSrc]="imagePath + 'people/emma/27949867.webp'"
+        alt=""
+        width="900"
+        height="1200"
+        loading="eager"
+      />
     </div>
   </section>
 

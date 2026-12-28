@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
@@ -8,7 +9,12 @@ import { PublicHeaderComponent } from '../header/public-header.component';
 
 @Component({
   selector: 'app-welcome',
-  imports: [RouterLink, PublicHeaderComponent, PublicFooterComponent],
+  imports: [
+    RouterLink,
+    PublicHeaderComponent,
+    PublicFooterComponent,
+    NgOptimizedImage,
+  ],
   templateUrl: './welcome.component.html',
   styleUrl: './welcome.component.css',
 })
