@@ -5,7 +5,7 @@
 # PICK ME, une application web de rencontre
 
 [![CI](https://github.com/Brice150/PICKME/actions/workflows/ci.yml/badge.svg)](https://github.com/Brice150/PICKME/actions/workflows/ci.yml)
-![Angular](https://img.shields.io/badge/Angular-21-dd0031)
+![Angular](https://img.shields.io/badge/Angular-22-dd0031)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6db33f)
 ![Java](https://img.shields.io/badge/Java-21-007396)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
@@ -13,7 +13,7 @@
 Application de rencontre complète : sélection de profils par distance et affinité,
 messagerie entre profils ayant matché, notifications et back office d'administration.
 
-Frontend : Angular 21 (composants standalone, signaux, routes lazy, prérendu) et
+Frontend : Angular 22 (composants standalone, signaux, routes lazy, prérendu) et
 [Socle-UI](https://www.npmjs.com/package/@brice150/socle-ui)
 <br>
 Backend : Spring Boot 4 / Java 21 / PostgreSQL (API REST, Spring Security, JPA)
